@@ -1,0 +1,55 @@
+[project]
+name = "shahin-android"
+dynamic = ["version"]
+description = "Shahin Delivery Android application built with Python and Flet"
+requires-python = ">=3.10"
+dependencies = [
+  "flet==0.28.3",
+  "httpx>=0.27,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6",
+]
+
+[tool.setuptools.dynamic]
+version = {attr = "shahin_app.version.APP_VERSION"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 160
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["F", "E9", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.flet]
+org = "com.shahin"
+product = "Shahin"
+company = "Shahin Delivery"
+copyright = "Copyright © 2026 Shahin Delivery"
+build_number = 1
+android_permissions = [
+  "android.permission.INTERNET",
+  "android.permission.ACCESS_FINE_LOCATION",
+  "android.permission.ACCESS_COARSE_LOCATION",
+]
+
+[tool.flet.app]
+path = "src"
+module = "main"
+
+[tool.flet.splash]
+color = "#142833"
+dark_color = "#0F2029"
+android = true
+ios = true
+web = true

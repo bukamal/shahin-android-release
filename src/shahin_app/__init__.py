@@ -1,0 +1,1 @@
+"""Shahin Delivery Android app."""
