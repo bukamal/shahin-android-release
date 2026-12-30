@@ -7,6 +7,7 @@ import pytest
 
 from shahin_app.api import ApiError, ShahinAPI
 from shahin_app.theme import money, status_label, status_pill
+from shahin_app import updater
 from shahin_app.version import APP_VERSION, BUILD_NUMBER
 
 
@@ -88,3 +89,55 @@ def test_no_hardcoded_secrets():
         assert "BOT_TOKEN" not in content
         assert "SUPABASE_SECRET" not in content
         assert "postgresql://" not in content
+
+
+def test_updater_version_comparison():
+    assert updater.version_tuple("v1.2.3") == (1, 2, 3)
+    assert updater.is_newer("1.0.0", 2, "1.0.0", 1)
+    assert not updater.is_newer("1.0.0", 1, "1.0.0", 1)
+    assert updater.is_newer("1.1.0", 0, "1.0.9", 9)
+
+
+class _FakeResponse:
+    def __init__(self, body: bytes):
+        self._body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def read(self):
+        return self._body
+
+
+def test_updater_check_for_update_reads_manifest_and_verifies(tmp_path, monkeypatch):
+    release = {
+        "tag_name": "v1.1.0-b2",
+        "draft": False,
+        "assets": [
+            {"name": "update.json", "browser_download_url": "https://github.com/bukamal/shahin-android-release/releases/download/v1.1.0-b2/update.json"},
+            {"name": "Shahin-1.1.0-build2-signed.apk", "browser_download_url": "https://github.com/bukamal/shahin-android-release/releases/download/v1.1.0-b2/Shahin-1.1.0-build2-signed.apk", "state": "uploaded", "size": 4, "digest": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"},
+        ],
+    }
+    manifest = {"version": "1.1.0", "build": 2, "filename": "Shahin-1.1.0-build2-signed.apk", "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "size": 4}
+    payloads = {
+        "https://api.github.com/repos/bukamal/shahin-android-release/releases/latest": release,
+        release["assets"][0]["browser_download_url"]: manifest,
+    }
+
+    def opener(request, timeout=20):
+        return _FakeResponse(json.dumps(payloads[request.full_url]).encode())
+
+    info = updater.check_for_update("1.0.0", 1, opener=opener)
+    assert info is not None
+    assert info.version == "1.1.0" and info.build == 2
+    assert info.filename == "Shahin-1.1.0-build2-signed.apk"
+    assert updater.check_for_update("1.1.0", 2, opener=opener) is None
+
+    apk = tmp_path / "test.apk"
+    apk.write_bytes(b"test")
+    assert updater.verify_update(apk, info)
+    apk.write_bytes(b"nope")
+    assert not updater.verify_update(apk, info)

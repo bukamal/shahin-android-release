@@ -5,6 +5,7 @@ import base64
 import flet as ft
 
 from ..api import ApiError
+from .update_view import update_entry
 from ..theme import (
     PALETTE, card, danger_button, empty_state, info_row, money, outline_button,
     primary_button, section_header, soft_box, status_pill, text, text_field, title, top_bar,
@@ -137,6 +138,7 @@ def admin_dashboard(app) -> list[ft.Control]:
                             ],
                             spacing=7,
                         ),
+                        update_entry(app),
                         outline_button("تسجيل الخروج", lambda e: app.confirm("تسجيل الخروج؟", "سيتم الخروج من حساب الإدارة.", app.logout), ft.Icons.LOGOUT, expand=True),
                     ],
                     spacing=8,

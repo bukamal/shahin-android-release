@@ -10,6 +10,7 @@ from ..theme import (
     primary_button, section_header, status_pill, text, text_field, title, top_bar,
 )
 from .common import order_breakdown, support_view, tracking_view
+from .update_view import update_entry
 
 TABS = ["home", "orders", "cart", "support", "profile"]
 TAB_LABELS = ["الرئيسية", "طلباتي", "السلة", "الدعم", "حسابي"]
@@ -442,6 +443,9 @@ def customer_cart(app) -> ft.Control:
         refresh_quote()
 
     def locate_me(e):
+        if app.geolocator is None:
+            app.toast("خدمة تحديد الموقع غير متاحة في هذا البناء", error=True)
+            return
         try:
             app.geolocator.request_permission()
             position = app.geolocator.get_current_position()
@@ -693,6 +697,7 @@ def customer_profile(app) -> ft.Control:
                     spacing=10,
                 ),
                 card(ft.Column([text("المعلومات الشخصية", 15, weight=ft.FontWeight.W_800), name_field, phone_field, primary_button("حفظ التغييرات", save, ft.Icons.SAVE, expand=True)], spacing=10)),
+                update_entry(app),
                 outline_button("تسجيل الخروج", lambda e: app.confirm("تسجيل الخروج؟", "سيتم الخروج من حسابك على هذا الجهاز.", app.logout), ft.Icons.LOGOUT, expand=True),
             ]
         )

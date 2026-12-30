@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 from typing import Any
 
 import httpx
@@ -22,6 +23,8 @@ class ShahinAPI:
             base_url=self.base_url,
             timeout=REQUEST_TIMEOUT,
             transport=transport,
+            trust_env=False,
+            follow_redirects=True,
             headers={"Accept": "application/json", "User-Agent": "ShahinAndroid/1.0"},
         )
 
@@ -40,10 +43,18 @@ class ShahinAPI:
         return headers
 
     def request(self, method: str, path: str, *, json: Any = None, params: dict[str, Any] | None = None, headers: dict[str, str] | None = None) -> Any:
-        try:
-            response = self._client.request(method, path, json=json, params=params, headers=self._headers(headers))
-        except httpx.RequestError as exc:
-            raise ApiError(f"تعذر الاتصال بالخادم: {exc}") from exc
+        response = None
+        last_error = None
+        for attempt in range(2):
+            try:
+                response = self._client.request(method, path, json=json, params=params, headers=self._headers(headers))
+                break
+            except httpx.RequestError as exc:
+                last_error = exc
+                if attempt == 0:
+                    time.sleep(0.7)
+        if response is None:
+            raise ApiError("تعذر الاتصال بخادم شاهين. تأكد من اتصال الإنترنت ثم أعد المحاولة.") from last_error
         try:
             data = response.json()
         except ValueError:
@@ -71,7 +82,7 @@ class ShahinAPI:
         try:
             response = self._client.get(path, headers=self._headers())
         except httpx.RequestError as exc:
-            raise ApiError(f"تعذر الاتصال بالخادم: {exc}") from exc
+            raise ApiError("تعذر الاتصال بخادم شاهين. تأكد من اتصال الإنترنت ثم أعد المحاولة.") from exc
         if response.status_code >= 400:
             raise ApiError("تعذر تحميل الملف", response.status_code)
         return response.content, response.headers.get("content-type", "application/octet-stream")

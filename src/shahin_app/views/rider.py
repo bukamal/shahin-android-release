@@ -8,6 +8,7 @@ from ..theme import (
     primary_button, section_header, soft_box, status_pill, text, title, top_bar,
 )
 from .common import support_view
+from .update_view import update_entry
 
 RIDER_TABS = ["available", "active", "history", "account"]
 RIDER_LABELS = ["المتاحة", "نشطة", "السجل", "حسابي"]
@@ -57,6 +58,11 @@ def _rider_net(order: dict) -> float:
 
 
 def _send_location(app, status_text: ft.Text):
+    if app.geolocator is None:
+        status_text.value = "خدمة الموقع غير متاحة في هذا البناء"
+        app.toast("خدمة تحديد الموقع غير متاحة", error=True)
+        app.page.update()
+        return
     try:
         app.geolocator.request_permission()
         position = app.geolocator.get_current_position()
@@ -274,6 +280,7 @@ def rider_account(app) -> ft.Control:
                 spacing=8,
             ),
             outline_button("الدعم الفني", lambda e: app.push(lambda: support_view(app)), ft.Icons.SUPPORT_AGENT, expand=True),
+            update_entry(app),
             danger_button("تسجيل الخروج", lambda e: app.confirm("تسجيل الخروج؟", "سيتم الخروج من حسابك على هذا الجهاز.", app.logout), ft.Icons.LOGOUT, expand=True),
         ]
     )

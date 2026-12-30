@@ -8,6 +8,7 @@ from ..theme import (
     primary_button, section_header, status_pill, text, text_field, title, top_bar,
 )
 from .common import order_breakdown, support_view
+from .update_view import update_entry
 
 SHOP_TABS = ["overview", "orders", "products", "categories", "settings"]
 SHOP_LABELS = ["نظرة عامة", "الطلبات", "المنتجات", "التصنيفات", "الإعدادات"]
@@ -394,6 +395,9 @@ def shop_settings(app) -> ft.Control:
             except ApiError as exc:
                 app.toast(exc.message, error=True)
         def update_location(e):
+            if app.geolocator is None:
+                app.toast("خدمة تحديد الموقع غير متاحة في هذا البناء", error=True)
+                return
             try:
                 app.geolocator.request_permission()
                 position = app.geolocator.get_current_position()
@@ -410,6 +414,7 @@ def shop_settings(app) -> ft.Control:
                 card(ft.Column([text("موقع المتجر", 15, weight=ft.FontWeight.W_800), text("✅ الموقع محدد" if has_location else "❌ الموقع غير محدد", 12, PALETTE["success"] if has_location else PALETTE["warning"]), outline_button("تحديث موقع المتجر", update_location, ft.Icons.MY_LOCATION, expand=True), status_text], spacing=7)),
                 outline_button("إغلاق المتجر مؤقتاً" if is_open else "فتح المتجر للطلبات", toggle_open, ft.Icons.POWER_SETTINGS_NEW if hasattr(ft.Icons, "POWER_SETTINGS_NEW") else ft.Icons.PLAY_ARROW, expand=True),
                 outline_button("الدعم الفني", lambda e: app.push(lambda: support_view(app)), ft.Icons.SUPPORT_AGENT, expand=True),
+                update_entry(app),
                 danger_button("تسجيل الخروج", lambda e: app.confirm("تسجيل الخروج؟", "سيتم الخروج من حسابك على هذا الجهاز.", app.logout), ft.Icons.LOGOUT, expand=True),
             ]
         )

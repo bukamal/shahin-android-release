@@ -5,6 +5,8 @@ description = "Shahin Delivery Android application built with Python and Flet"
 requires-python = ">=3.10"
 dependencies = [
   "flet==0.28.3",
+  "flet-geolocator==0.1.0",
+  "flet-shahin-update==0.1.0",
   "httpx>=0.27,<1",
 ]
 
@@ -31,21 +33,28 @@ select = ["F", "E9", "B"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 
+[tool.uv.sources]
+flet-shahin-update = { path = "extensions/flet_shahin_update" }
+
 [tool.flet]
 org = "com.shahin"
 product = "Shahin"
 company = "Shahin Delivery"
 copyright = "Copyright © 2026 Shahin Delivery"
-build_number = 1
+build_number = 2
 android_permissions = [
   "android.permission.INTERNET",
   "android.permission.ACCESS_FINE_LOCATION",
   "android.permission.ACCESS_COARSE_LOCATION",
+  "android.permission.REQUEST_INSTALL_PACKAGES",
 ]
 
 [tool.flet.app]
 path = "src"
 module = "main"
+
+[tool.flet.dev_packages]
+"flet-shahin-update" = "extensions/flet_shahin_update"
 
 [tool.flet.splash]
 color = "#142833"

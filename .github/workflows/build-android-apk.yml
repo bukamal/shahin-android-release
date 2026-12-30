@@ -44,7 +44,8 @@ jobs:
         run: |
           set -e
           python -m pip install --upgrade pip setuptools wheel
-          pip install "flet==0.28.3" "flet-cli==0.28.3" ruff pytest httpx
+          pip install "flet==0.28.3" "flet-cli==0.28.3" "flet-geolocator==0.1.0" ruff pytest httpx
+          pip install -e extensions/flet_shahin_update
           pip install -e .
 
       - name: Quality gate
@@ -107,12 +108,20 @@ jobs:
           echo "apk_path=$NAME" >> "$GITHUB_OUTPUT"
           ls -lh "$NAME"
 
+      - name: Generate update manifest
+        env:
+          APK_PATH: ${{ steps.apk.outputs.apk_path }}
+          APP_VERSION: ${{ steps.appver.outputs.build_version }}
+          BUILD_NUMBER: ${{ steps.appver.outputs.build_number }}
+        run: python3 tools/make_update_manifest.py
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: shahin-android-signed-apk
           path: |
             ${{ steps.apk.outputs.apk_path }}
+            update.json
             apksigner-verify.log
             flet-build.log
           if-no-files-found: error
@@ -126,9 +135,9 @@ jobs:
           TAG="v${{ steps.appver.outputs.build_version }}-b${{ steps.appver.outputs.build_number }}"
           APK="${{ steps.apk.outputs.apk_path }}"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK" --clobber
+            gh release upload "$TAG" "$APK" update.json --clobber
           else
-            gh release create "$TAG" "$APK" \
+            gh release create "$TAG" "$APK" update.json \
               --title "Shahin Android ${{ steps.appver.outputs.build_version }} (build ${{ steps.appver.outputs.build_number }})" \
-              --notes "Signed release APK built from ${{ github.sha }}."
+              --notes "Signed release APK with SHA-256 update manifest, built from ${{ github.sha }}."
           fi

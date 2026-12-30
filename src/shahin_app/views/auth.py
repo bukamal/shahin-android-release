@@ -7,6 +7,8 @@ import flet as ft
 from ..api import ApiError
 from ..config import LOGIN_POLL_ATTEMPTS, LOGIN_POLL_INTERVAL
 from ..theme import PALETTE, card, empty_state, eyebrow, outline_button, primary_button, text, title
+from ..version import APP_VERSION, BUILD_NUMBER
+from .update_view import update_entry
 
 
 def login_view(app) -> ft.Control:
@@ -118,7 +120,8 @@ def login_view(app) -> ft.Control:
                             ),
                             padding=20,
                         ),
-                        text("الإصدار 1.0.0 • جميع البيانات محمية عبر HTTPS", 11, PALETTE["muted"], text_align=ft.TextAlign.CENTER),
+                        update_entry(app),
+                        text(f"الإصدار {APP_VERSION} (بناء {BUILD_NUMBER}) • جميع البيانات محمية عبر HTTPS", 11, PALETTE["muted"], text_align=ft.TextAlign.CENTER),
                     ],
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                     spacing=10,

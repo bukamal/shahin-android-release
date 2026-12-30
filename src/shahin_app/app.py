@@ -5,6 +5,16 @@ from typing import Callable
 
 import flet as ft
 
+try:
+    from flet_geolocator import Geolocator as FletGeolocator
+except Exception:
+    FletGeolocator = None
+
+try:
+    from flet_shahin_update import AndroidUpdate
+except Exception:
+    AndroidUpdate = None
+
 from .api import ApiError, ShahinAPI
 from .config import CART_KEY, SESSION_TOKEN_KEY
 from .theme import PALETTE, empty_state, loading_view, primary_button, text, title
@@ -27,10 +37,14 @@ class ShahinApp:
         self.support_mode = "user"
         self.support_user_id: int | None = None
         self.file_callback: Callable | None = None
-        self.geolocator = ft.Geolocator()
+        self.geolocator = FletGeolocator() if FletGeolocator is not None else None
+        self.android_update = AndroidUpdate() if AndroidUpdate is not None else None
         self.file_picker = ft.FilePicker(on_result=self._on_file_result)
         try:
-            page.overlay.append(self.geolocator)
+            if self.geolocator is not None:
+                page.overlay.append(self.geolocator)
+            if self.android_update is not None:
+                page.overlay.append(self.android_update)
             page.overlay.append(self.file_picker)
         except Exception:
             pass
