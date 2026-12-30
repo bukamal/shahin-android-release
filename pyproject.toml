@@ -43,7 +43,7 @@ org = "com.shahin"
 product = "Shahin"
 company = "Shahin Delivery"
 copyright = "Copyright © 2026 Shahin Delivery"
-build_number = 10
+build_number = 11
 android_permissions = [
   "android.permission.INTERNET",
   "android.permission.ACCESS_FINE_LOCATION",
@@ -60,7 +60,7 @@ module = "main"
 "flet-shahin-push" = "extensions/flet_shahin_push"
 
 [tool.flet.splash]
-color = "#142833"
+color = "#173442"
 dark_color = "#0F2029"
 android = true
 ios = true

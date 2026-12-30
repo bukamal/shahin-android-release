@@ -812,7 +812,7 @@ def admin_support_chat(app, user_id: int) -> ft.Control:
                 body = ft.Container(
                     content=ft.Column(
                         [
-                            text("أنت" if is_admin else (item.get("user_name") or "المستخدم"), 10, "#d8eef2" if is_admin else PALETTE["muted"]),
+                            text("أنت" if is_admin else (item.get("user_name") or "المستخدم"), 10, "#ffe0d0" if is_admin else PALETTE["muted"]),
                             text(item.get("message", ""), 14, "#ffffff" if is_admin else PALETTE["ink"]),
                         ],
                         spacing=2,
@@ -848,7 +848,7 @@ def admin_support_chat(app, user_id: int) -> ft.Control:
     return ft.Column(
         [
             header,
-            ft.Container(content=messages_column, expand=True, bgcolor="#eaf1f4", padding=12),
+            ft.Container(content=messages_column, expand=True, bgcolor="#eef2f5", padding=12),
             input_row,
         ],
         expand=True,

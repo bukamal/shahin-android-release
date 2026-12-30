@@ -216,7 +216,7 @@ def update_view(app) -> ft.Control:
                             content=ft.Text("🦅", size=28),
                             width=62,
                             height=62,
-                            bgcolor="#ffffff22",
+                            bgcolor="#22ffffff",
                             border_radius=19,
                             alignment=ft.alignment.center,
                         ),
@@ -224,7 +224,7 @@ def update_view(app) -> ft.Control:
                             [
                                 eyebrow("مركز التحديثات"),
                                 title("تحديث تطبيق شاهين", 21),
-                                text("أحدث إصدار، تحقق آمن، وتثبيت مباشر.", 12, "#dbe8ee"),
+                                text("أحدث إصدار، تحقق آمن، وتثبيت مباشر.", 12, "#c7ffffff"),
                             ],
                             spacing=2,
                             expand=True,
@@ -237,19 +237,19 @@ def update_view(app) -> ft.Control:
                     [
                         ft.Container(
                             content=text(f"الإصدار {APP_VERSION}", 11, "#ffffff", weight=ft.FontWeight.W_700),
-                            bgcolor="#ffffff20",
+                            bgcolor="#20ffffff",
                             border_radius=999,
                             padding=ft.padding.symmetric(horizontal=11, vertical=5),
                         ),
                         ft.Container(
                             content=text(f"بناء {BUILD_NUMBER}", 11, "#ffffff", weight=ft.FontWeight.W_700),
-                            bgcolor="#ffffff20",
+                            bgcolor="#20ffffff",
                             border_radius=999,
                             padding=ft.padding.symmetric(horizontal=11, vertical=5),
                         ),
                         ft.Container(
                             content=text("Android", 11, "#ffffff", weight=ft.FontWeight.W_700),
-                            bgcolor="#ffffff20",
+                            bgcolor="#20ffffff",
                             border_radius=999,
                             padding=ft.padding.symmetric(horizontal=11, vertical=5),
                         ),

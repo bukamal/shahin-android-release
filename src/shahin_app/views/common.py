@@ -62,7 +62,7 @@ def support_view(app, show_back: bool = True) -> ft.Control:
                 body = ft.Container(
                     content=ft.Column(
                         [
-                            text(sender, 10, "#d8eef2" if is_user else PALETTE["muted"]),
+                            text(sender, 10, "#ffe0d0" if is_user else PALETTE["muted"]),
                             text(item.get("message", ""), 14, "#ffffff" if is_user else PALETTE["ink"]),
                         ],
                         spacing=2,
@@ -111,19 +111,19 @@ def support_view(app, show_back: bool = True) -> ft.Control:
         header_children.append(ft.IconButton(icon=ft.Icons.ARROW_FORWARD, icon_color="#ffffff", on_click=lambda e: app.back()))
     header_children.extend(
         [
-            ft.Container(content=ft.Image(src_base64=FALCON_LOGO_B64, width=36, height=36, fit=ft.ImageFit.CONTAIN), width=46, height=46, bgcolor="#ffffff22", border_radius=14, alignment=ft.alignment.center),
+            ft.Container(content=ft.Image(src_base64=FALCON_LOGO_B64, width=36, height=36, fit=ft.ImageFit.CONTAIN), width=46, height=46, bgcolor="#22ffffff", border_radius=14, alignment=ft.alignment.center),
             ft.Column(
                 [
-                    text("الدعم الفني", 11, "#bfe3ea", weight=ft.FontWeight.W_700),
+                    text("الدعم الفني", 11, "#ffd2b8", weight=ft.FontWeight.W_700),
                     title("محادثة الدعم", 18),
-                    text("فريق شاهين معك", 11, "#dbe8ee"),
+                    text("فريق شاهين معك", 11, "#c7ffffff"),
                 ],
                 spacing=1,
                 expand=True,
             ),
             ft.Container(
                 content=ft.Row([ft.Icon(ft.Icons.CIRCLE, size=8, color="#3ecf8e"), text("متصل", 11, "#ffffff", weight=ft.FontWeight.W_700)], spacing=5, tight=True),
-                bgcolor="#ffffff20",
+                bgcolor="#20ffffff",
                 border_radius=999,
                 padding=ft.padding.symmetric(horizontal=10, vertical=5),
             ),
@@ -145,7 +145,7 @@ def support_view(app, show_back: bool = True) -> ft.Control:
     return ft.Column(
         [
             header,
-            ft.Container(content=messages_column, expand=True, bgcolor="#eaf1f4", padding=12),
+            ft.Container(content=messages_column, expand=True, bgcolor="#eef2f5", padding=12),
             input_row,
         ],
         expand=True,

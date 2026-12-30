@@ -7,23 +7,23 @@ import flet as ft
 from .logo_data import FALCON_LOGO_B64
 
 PALETTE = {
-    "ink": "#142833",
-    "muted": "#617684",
-    "brand": "#0f6f82",
-    "brand_dark": "#0b5563",
-    "brand_soft": "#e8f3f5",
-    "teal": "#126b7d",
-    "teal_soft": "#e8f3f5",
+    "ink": "#162b38",
+    "muted": "#5e7381",
+    "brand": "#c9561c",
+    "brand_dark": "#9f3f12",
+    "brand_soft": "#fff1e8",
+    "teal": "#0e6a7d",
+    "teal_soft": "#e6f4f8",
     "bg": "#f4f7f9",
     "surface": "#ffffff",
     "soft": "#f6f8fa",
-    "line": "#e1e8ee",
-    "success": "#197a52",
-    "warning": "#5e7381",
+    "line": "#e2e9ee",
+    "success": "#1c7a52",
+    "warning": "#a4600a",
     "danger": "#b52d2d",
     "blue_soft": "#e8f2ff",
     "green_soft": "#e7f5ee",
-    "warning_soft": "#eef2f5",
+    "warning_soft": "#fff4df",
     "danger_soft": "#fdecec",
 }
 
@@ -188,7 +188,7 @@ def top_bar(app, page_title: str, subtitle: str | None = None, show_back: bool =
         children.append(
             ft.IconButton(
                 icon=ft.Icons.ARROW_FORWARD,
-                icon_color=PALETTE["teal"],
+                icon_color=PALETTE["brand"],
                 tooltip="رجوع",
                 on_click=lambda e: app.back(),
             )
@@ -199,7 +199,7 @@ def top_bar(app, page_title: str, subtitle: str | None = None, show_back: bool =
         )
     children.append(
         ft.Column(
-            [ft.Text(subtitle or "شاهين", size=11, weight=ft.FontWeight.W_700, color=PALETTE["teal"]), title(page_title, 18)],
+            [ft.Text(subtitle or "شاهين", size=11, weight=ft.FontWeight.W_700, color=PALETTE["brand"]), title(page_title, 18)],
             spacing=0,
             expand=True,
         )
@@ -312,15 +312,15 @@ def hero_banner(heading_text: str, subtitle_text: str = "", eyebrow_text: str = 
                 content=ft.Image(src_base64=FALCON_LOGO_B64, width=42, height=42, fit=ft.ImageFit.CONTAIN) if icon_text == "🦅" else ft.Text(icon_text, size=27),
                 width=60,
                 height=60,
-                bgcolor="#ffffff18",
+                bgcolor="#1affffff",
                 border_radius=18,
                 alignment=ft.alignment.center,
             ),
             ft.Column(
                 [
-                    ft.Text(eyebrow_text, size=11, weight=ft.FontWeight.W_700, color="#bfe3ea"),
+                    ft.Text(eyebrow_text, size=11, weight=ft.FontWeight.W_700, color="#ffd2b8"),
                     ft.Text(heading_text, size=20, weight=ft.FontWeight.W_800, color="#ffffff"),
-                    ft.Text(subtitle_text, size=12, color="#dbe8ee") if subtitle_text else ft.Container(),
+                    ft.Text(subtitle_text, size=12, color="#c7ffffff") if subtitle_text else ft.Container(),
                 ],
                 spacing=2,
                 expand=True,
@@ -336,7 +336,8 @@ def hero_banner(heading_text: str, subtitle_text: str = "", eyebrow_text: str = 
                 [
                     ft.Container(
                         content=ft.Text(chip, size=11, weight=ft.FontWeight.W_700, color="#ffffff"),
-                        bgcolor="#ffffff20",
+                        bgcolor="#1affffff",
+                        border=ft.border.all(1, "#21ffffff"),
                         border_radius=999,
                         padding=ft.padding.symmetric(horizontal=11, vertical=5),
                     )
@@ -350,7 +351,7 @@ def hero_banner(heading_text: str, subtitle_text: str = "", eyebrow_text: str = 
         children.append(trailing)
     return ft.Container(
         content=ft.Column(children, spacing=13),
-        gradient=ft.LinearGradient(colors=[PALETTE["ink"], "#1d4c5d", PALETTE["brand"]], begin=ft.alignment.top_right, end=ft.alignment.bottom_left),
+        gradient=ft.LinearGradient(colors=["#173442", "#1d4c5d", PALETTE["brand"]], stops=[0, 0.58, 1], begin=ft.alignment.top_right, end=ft.alignment.bottom_left),
         border_radius=22,
         padding=20,
     )
