@@ -86,7 +86,7 @@ def admin_shell(app) -> ft.Control:
         "لوحة الإدارة",
         labels.get(app.admin_section, "مركز التحكم"),
         show_back=False,
-        actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: app.refresh())],
+        actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["teal"], on_click=lambda e: app.refresh())],
     )
     meta_title, meta_subtitle, meta_icon = ADMIN_META.get(app.admin_section, ADMIN_META["dashboard"])
     body = col(
@@ -756,5 +756,5 @@ def admin_support_chat(app, user_id: int) -> ft.Control:
 
     input_row = ft.Container(content=ft.Row([ft.Container(content=message_input, expand=True), primary_button("إرسال", send, ft.Icons.SEND)], spacing=8), bgcolor=PALETTE["surface"], border=ft.border.only(top=ft.BorderSide(1, PALETTE["line"])), padding=ft.padding.symmetric(horizontal=12, vertical=8))
     load()
-    header = top_bar(app, "محادثة الدعم", "الرد على المستخدم", actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=load)])
+    header = top_bar(app, "محادثة الدعم", "الرد على المستخدم", actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["teal"], on_click=load)])
     return col([header, ft.Container(content=messages_list, expand=True, bgcolor="#f7f9fb"), input_row], expand=True, spacing=0)

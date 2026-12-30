@@ -183,7 +183,7 @@ def customer_home(app) -> ft.Control:
         shops_column.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر الاتصال", exc.message))
 
     search_input.on_change = lambda e: render_shops()
-    header = top_bar(app, "شاهين", "اطلب من أقرب المتاجر", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=load_shops)])
+    header = top_bar(app, "شاهين", "اطلب من أقرب المتاجر", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["teal"], on_click=load_shops)])
     hero = hero_banner(
         "ماذا تشتهي اليوم؟",
         "تصفح المتاجر القريبة وأضف طلبك إلى السلة.",
@@ -362,7 +362,7 @@ def customer_cart(app) -> ft.Control:
                                 [
                                     ft.IconButton(icon=ft.Icons.REMOVE, on_click=lambda e, i=idx: change_qty(e, i, -1), icon_color=PALETTE["brand_dark"]),
                                     text(str(item.get("quantity") or 0), 14, weight=ft.FontWeight.W_800),
-                                    ft.IconButton(icon=ft.Icons.ADD, on_click=lambda e, i=idx: change_qty(e, i, 1), icon_color=PALETTE["brand"]),
+                                    ft.IconButton(icon=ft.Icons.ADD, on_click=lambda e, i=idx: change_qty(e, i, 1), icon_color=PALETTE["teal"]),
                                     ft.Container(expand=True),
                                     ft.IconButton(icon=ft.Icons.DELETE_OUTLINE, on_click=lambda e, i=idx: change_qty(e, i, -(int(app.cart[i].get("quantity") or 1))), icon_color=PALETTE["danger"]),
                                 ],
@@ -652,7 +652,7 @@ def customer_orders(app) -> ft.Control:
             )
     except ApiError as exc:
         content.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل الطلبات", exc.message, action=primary_button("إعادة المحاولة", lambda e: app.refresh(), ft.Icons.REFRESH)))
-    header = top_bar(app, "طلباتي", "تابع طلباتك وأعد طلبك المفضل", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: app.refresh())])
+    header = top_bar(app, "طلباتي", "تابع طلباتك وأعد طلبك المفضل", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["teal"], on_click=lambda e: app.refresh())])
     return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
 
 

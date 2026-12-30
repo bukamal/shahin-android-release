@@ -22,7 +22,7 @@ def notification_bell(app) -> ft.Control:
     unread = int(getattr(app, "unread_count", 0) or 0)
     return ft.IconButton(
         icon=ft.Icons.NOTIFICATIONS_OUTLINED,
-        icon_color=PALETTE["brand"],
+        icon_color=PALETTE["teal"],
         tooltip="الإشعارات",
         badge=ft.Badge(text=str(unread), bgcolor=PALETTE["brand"], text_color="#ffffff") if unread > 0 else None,
         on_click=lambda e: app.push(lambda: notification_center(app)),
@@ -166,5 +166,5 @@ def notification_center(app) -> ft.Control:
         )
     )
 
-    header = top_bar(app, "الإشعارات", f"{unread} غير مقروء", show_bell=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: app.refresh())])
+    header = top_bar(app, "الإشعارات", f"{unread} غير مقروء", show_bell=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["teal"], on_click=lambda e: app.refresh())])
     return ft.Column([header, ft.Container(content=ft.Column([content], scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)

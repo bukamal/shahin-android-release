@@ -4,6 +4,8 @@ from typing import Callable
 
 import flet as ft
 
+from .logo_data import FALCON_LOGO_B64
+
 PALETTE = {
     "ink": "#142833",
     "muted": "#617684",
@@ -186,25 +188,18 @@ def top_bar(app, page_title: str, subtitle: str | None = None, show_back: bool =
         children.append(
             ft.IconButton(
                 icon=ft.Icons.ARROW_FORWARD,
-                icon_color=PALETTE["brand"],
+                icon_color=PALETTE["teal"],
                 tooltip="رجوع",
                 on_click=lambda e: app.back(),
             )
         )
     else:
         children.append(
-            ft.Container(
-                content=ft.Text("🦅", size=22),
-                width=44,
-                height=44,
-                bgcolor=PALETTE["brand"],
-                border_radius=13,
-                alignment=ft.alignment.center,
-            )
+            ft.Image(src_base64=FALCON_LOGO_B64, width=44, height=44, border_radius=13, fit=ft.ImageFit.COVER)
         )
     children.append(
         ft.Column(
-            [eyebrow(subtitle or "شاهين"), title(page_title, 18)],
+            [ft.Text(subtitle or "شاهين", size=11, weight=ft.FontWeight.W_700, color=PALETTE["teal"]), title(page_title, 18)],
             spacing=0,
             expand=True,
         )

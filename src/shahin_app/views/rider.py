@@ -128,7 +128,7 @@ def rider_available(app) -> ft.Control:
         content.controls.append(outline_button("تحديث الطلبات", lambda e: app.refresh(), ft.Icons.REFRESH, expand=True))
     except ApiError as exc:
         content.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل الطلبات", exc.message))
-    header = top_bar(app, "لوحة السائق", "الطلبات المتاحة", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: app.refresh())])
+    header = top_bar(app, "لوحة السائق", "الطلبات المتاحة", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["teal"], on_click=lambda e: app.refresh())])
     return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
 
 
@@ -223,7 +223,7 @@ def rider_active(app) -> ft.Control:
         content.controls.append(outline_button("تحديث", lambda e: app.refresh(), ft.Icons.REFRESH, expand=True))
     except ApiError as exc:
         content.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل الطلب النشط", exc.message))
-    header = top_bar(app, "الطلب النشط", "تفاصيل التوصيل الحالية", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: app.refresh())])
+    header = top_bar(app, "الطلب النشط", "تفاصيل التوصيل الحالية", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["teal"], on_click=lambda e: app.refresh())])
     return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
 
 

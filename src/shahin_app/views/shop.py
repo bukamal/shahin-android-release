@@ -85,7 +85,7 @@ def shop_overview(app) -> ft.Control:
         content.controls.append(outline_button("تحديث", lambda e: app.refresh(), ft.Icons.REFRESH, expand=True))
     except ApiError as exc:
         content.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل البيانات", exc.message))
-    header = top_bar(app, "لوحة المتجر", "نظرة عامة", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: app.refresh())])
+    header = top_bar(app, "لوحة المتجر", "نظرة عامة", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["teal"], on_click=lambda e: app.refresh())])
     return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
 
 
@@ -189,7 +189,7 @@ def shop_orders(app) -> ft.Control:
     content.controls.append(tabs)
     content.controls.append(orders_container)
     render_orders()
-    header = top_bar(app, "الطلبات", "إدارة طلبات المتجر", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: render_orders())])
+    header = top_bar(app, "الطلبات", "إدارة طلبات المتجر", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["teal"], on_click=lambda e: render_orders())])
     return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
 
 
@@ -280,7 +280,7 @@ def shop_products(app) -> ft.Control:
             )
     except ApiError as exc:
         content.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل المنتجات", exc.message))
-    header = top_bar(app, "المنتجات", "كتالوج المتجر", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: app.refresh())])
+    header = top_bar(app, "المنتجات", "كتالوج المتجر", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["teal"], on_click=lambda e: app.refresh())])
     return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
 
 
@@ -368,7 +368,7 @@ def shop_categories(app) -> ft.Control:
             )
     except ApiError as exc:
         content.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل التصنيفات", exc.message))
-    header = top_bar(app, "التصنيفات", "تنظيم المنتجات", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: app.refresh())])
+    header = top_bar(app, "التصنيفات", "تنظيم المنتجات", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["teal"], on_click=lambda e: app.refresh())])
     return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
 
 

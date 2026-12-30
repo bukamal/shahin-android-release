@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10222d"/>
+      <stop offset="0.55" stop-color="#1d4c5d"/>
+      <stop offset="1" stop-color="#c9561c"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dbe8ee"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="4"/>
+  <!-- Left wing -->
+  <path d="M244 246 C202 190 142 148 64 128 C92 162 116 190 132 218 C104 206 78 200 52 202 C88 228 128 248 166 258 C132 264 104 274 82 288 C128 304 178 306 220 292 Z" fill="url(#wing)"/>
+  <!-- Right wing -->
+  <g transform="translate(512 0) scale(-1 1)">
+    <path d="M244 246 C202 190 142 148 64 128 C92 162 116 190 132 218 C104 206 78 200 52 202 C88 228 128 248 166 258 C132 264 104 274 82 288 C128 304 178 306 220 292 Z" fill="url(#wing)"/>
+  </g>
+  <!-- Wing accent feathers -->
+  <path d="M112 178 C148 194 180 218 202 246 C170 238 132 222 100 204 Z" fill="#e88a35" opacity="0.9"/>
+  <g transform="translate(512 0) scale(-1 1)">
+    <path d="M112 178 C148 194 180 218 202 246 C170 238 132 222 100 204 Z" fill="#e88a35" opacity="0.9"/>
+  </g>
+  <!-- Tail -->
+  <path d="M238 280 L256 344 L274 280 Z" fill="#dbe8ee"/>
+  <!-- Body / head -->
+  <path d="M256 116 C226 116 208 146 212 182 C216 216 234 242 256 256 C278 242 296 216 300 182 C304 146 286 116 256 116 Z" fill="#ffffff"/>
+  <!-- Brow / face -->
+  <path d="M214 170 C232 154 280 154 298 170 C292 190 276 202 256 202 C236 202 220 190 214 170 Z" fill="#142833"/>
+  <!-- Eyes -->
+  <circle cx="234" cy="178" r="7" fill="#f5b16b"/>
+  <circle cx="278" cy="178" r="7" fill="#f5b16b"/>
+  <!-- Beak -->
+  <path d="M256 188 C244 194 238 206 244 218 C250 212 253 208 256 208 C259 208 262 212 268 218 C274 206 268 194 256 188 Z" fill="#e88a35"/>
+  <!-- Chest chevron -->
+  <path d="M256 230 L238 250 L256 270 L274 250 Z" fill="#e88a35"/>
+</svg>

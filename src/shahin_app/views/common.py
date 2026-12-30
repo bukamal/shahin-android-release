@@ -219,5 +219,5 @@ def tracking_view(app, order_id: int) -> ft.Control:
         app.page.update()
 
     load()
-    header = top_bar(app, "تتبع الطلب", f"طلب #{order_id}", actions=[ft.IconButton(icon=ft.Icons.REFRESH, on_click=load, icon_color=PALETTE["brand"])])
+    header = top_bar(app, "تتبع الطلب", f"طلب #{order_id}", actions=[ft.IconButton(icon=ft.Icons.REFRESH, on_click=load, icon_color=PALETTE["teal"])])
     return col([header, ft.Container(content=col([content], scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
