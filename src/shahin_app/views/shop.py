@@ -4,8 +4,8 @@ import flet as ft
 
 from ..api import ApiError
 from ..theme import (
-    PALETTE, card, danger_button, empty_state, info_row, money, outline_button,
-    primary_button, section_header, status_pill, text, text_field, title, top_bar,
+    PALETTE, card, danger_button, empty_state, hero_banner, info_row, money, outline_button,
+    primary_button, section_header, stat_tile, status_pill, text, text_field, title, top_bar,
 )
 from .common import order_breakdown, support_view
 from .update_view import update_entry
@@ -54,27 +54,13 @@ def shop_overview(app) -> ft.Control:
         stats = app.api.shop_stats() or {}
         profile = app.api.shop_profile() or {}
         orders = app.api.shop_orders(False) or []
-        content.controls.append(
-            ft.Container(
-                content=ft.Column(
-                    [
-                        text("نظرة شاملة على متجرك", 12, "#ffd2b8", weight=ft.FontWeight.W_700),
-                        title(profile.get("shop_name") or "متجري", 20),
-                        text("مفتوح للطلبات" if profile.get("is_open", True) else "مغلق مؤقتاً", 12, "#dbe8ee"),
-                    ],
-                    spacing=2,
-                ),
-                bgcolor=PALETTE["ink"],
-                border_radius=20,
-                padding=18,
-            )
-        )
+        content.controls.append(hero_banner(profile.get("shop_name") or "متجري", "مفتوح للطلبات" if profile.get("is_open", True) else "مغلق مؤقتاً", "لوحة المتجر", "🏪", chips=["نظرة شاملة", "مفتوح" if profile.get("is_open", True) else "مغلق"]))
         content.controls.append(
             ft.Row(
                 [
-                    card(ft.Column([text(str(stats.get("today_orders") or 0), 18, PALETTE["brand"], weight=ft.FontWeight.W_800), text("طلبات اليوم", 11, PALETTE["muted"])], horizontal_alignment=ft.CrossAxisAlignment.CENTER), padding=12, expand=True),
-                    card(ft.Column([text(money(stats.get("today_revenue")), 14, PALETTE["brand"], weight=ft.FontWeight.W_800), text("صافي إيرادات اليوم", 11, PALETTE["muted"])], horizontal_alignment=ft.CrossAxisAlignment.CENTER), padding=12, expand=True),
-                    card(ft.Column([text(str(stats.get("active_orders") or 0), 18, PALETTE["brand"], weight=ft.FontWeight.W_800), text("طلبات نشطة", 11, PALETTE["muted"])], horizontal_alignment=ft.CrossAxisAlignment.CENTER), padding=12, expand=True),
+                    stat_tile("طلبات اليوم", str(stats.get("today_orders") or 0), ft.Icons.RECEIPT_LONG),
+                    stat_tile("صافي إيرادات اليوم", money(stats.get("today_revenue")), ft.Icons.WALLET, PALETTE["success"]),
+                    stat_tile("طلبات نشطة", str(stats.get("active_orders") or 0), ft.Icons.SCHEDULE if hasattr(ft.Icons, "SCHEDULE") else ft.Icons.REFRESH, PALETTE["teal"]),
                 ],
                 spacing=8,
             )
@@ -104,6 +90,7 @@ def shop_overview(app) -> ft.Control:
 
 def shop_orders(app) -> ft.Control:
     content = ft.Column(spacing=10)
+    orders_container = ft.Column(spacing=10)
     archived_state = {"value": False}
 
     def change_status(order_id: int, status: str):
@@ -142,15 +129,15 @@ def shop_orders(app) -> ft.Control:
         app.show_dialog(dialog)
 
     def render_orders():
-        content.controls.clear()
+        orders_container.controls.clear()
         try:
             orders = app.api.shop_orders(archived_state["value"]) or []
         except ApiError as exc:
-            content.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل الطلبات", exc.message))
+            orders_container.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل الطلبات", exc.message))
             app.page.update()
             return
         if not orders:
-            content.controls.append(empty_state(ft.Icons.RECEIPT_LONG, "لا توجد طلبات", "لا توجد طلبات في هذا القسم حالياً."))
+            orders_container.controls.append(empty_state(ft.Icons.RECEIPT_LONG, "لا توجد طلبات", "لا توجد طلبات في هذا القسم حالياً."))
         for order in orders:
             order_id = int(order["id"])
             status = order.get("status")
@@ -169,7 +156,7 @@ def shop_orders(app) -> ft.Control:
                 contact_buttons.append(outline_button("اتصال بالعميل", lambda e, p=phone: app.page.launch_url(f"tel:{p}"), ft.Icons.PHONE, expand=True))
             if rider_phone:
                 contact_buttons.append(outline_button("اتصال بالسائق", lambda e, p=rider_phone: app.page.launch_url(f"tel:{p}"), ft.Icons.PHONE, expand=True))
-            content.controls.append(
+            orders_container.controls.append(
                 card(
                     ft.Column(
                         [
@@ -197,7 +184,9 @@ def shop_orders(app) -> ft.Control:
         archived_state["value"] = value
         render_orders()
 
+    content.controls.append(hero_banner("إدارة الطلبات", "تابع الطلبات وحدّث حالتها وأكد استلام السائق", "طلبات المتجر", "📦", chips=["نشطة", "مؤرشفة"]))
     content.controls.append(tabs)
+    content.controls.append(orders_container)
     render_orders()
     header = top_bar(app, "الطلبات", "إدارة طلبات المتجر", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: render_orders())])
     return ft.Column([header, ft.Container(content=ft.Column([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
@@ -266,6 +255,7 @@ def shop_products(app) -> ft.Control:
     try:
         products = app.api.get("/api/shop/products") or []
         categories_state["items"] = app.api.shop_categories() or []
+        content.controls.append(hero_banner("كتالوج المنتجات", f"{len(products)} منتج في {len(categories_state['items'])} تصنيف", "المنتجات", "🍽️", chips=["إدارة المنتجات"]))
         content.controls.append(primary_button("إضافة منتج", lambda e: open_product_dialog(None), ft.Icons.ADD, expand=True))
         if not products:
             content.controls.append(empty_state(ft.Icons.INVENTORY_2, "لا توجد منتجات", "أضف منتجك الأول ليبدأ العملاء بالطلب."))
@@ -352,6 +342,7 @@ def shop_categories(app) -> ft.Control:
 
     try:
         categories = app.api.shop_categories() or []
+        content.controls.append(hero_banner("تصنيفات المنتجات", f"{len(categories)} تصنيف لتنظيم الكتالوج", "التصنيفات", "📂", chips=["تنظيم المنتجات"]))
         content.controls.append(primary_button("إضافة تصنيف", lambda e: open_category_dialog(None), ft.Icons.ADD, expand=True))
         if not categories:
             content.controls.append(empty_state(ft.Icons.FOLDER, "لا توجد تصنيفات", "أنشئ تصنيفات لتنظيم منتجاتك."))
@@ -410,6 +401,7 @@ def shop_settings(app) -> ft.Control:
                 app.page.update()
         content.controls.extend(
             [
+                hero_banner(profile.get("shop_name") or "متجري", "مفتوح للطلبات" if is_open else "مغلق مؤقتاً", "إعدادات المتجر", "⚙️", chips=["بيانات المتجر", "الموقع"]),
                 card(ft.Column([text("بيانات المتجر", 15, weight=ft.FontWeight.W_800), info_row("اسم المتجر", profile.get("shop_name") or "—"), info_row("الهاتف", profile.get("phone") or "غير محدد"), info_row("العنوان", profile.get("address") or "غير محدد"), info_row("الحالة", "مفتوح" if is_open else "مغلق")], spacing=7)),
                 card(ft.Column([text("موقع المتجر", 15, weight=ft.FontWeight.W_800), text("✅ الموقع محدد" if has_location else "❌ الموقع غير محدد", 12, PALETTE["success"] if has_location else PALETTE["warning"]), outline_button("تحديث موقع المتجر", update_location, ft.Icons.MY_LOCATION, expand=True), status_text], spacing=7)),
                 outline_button("إغلاق المتجر مؤقتاً" if is_open else "فتح المتجر للطلبات", toggle_open, ft.Icons.POWER_SETTINGS_NEW if hasattr(ft.Icons, "POWER_SETTINGS_NEW") else ft.Icons.PLAY_ARROW, expand=True),

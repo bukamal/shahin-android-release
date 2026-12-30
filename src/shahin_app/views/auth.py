@@ -6,7 +6,7 @@ import flet as ft
 
 from ..api import ApiError
 from ..config import LOGIN_POLL_ATTEMPTS, LOGIN_POLL_INTERVAL
-from ..theme import PALETTE, card, empty_state, eyebrow, outline_button, primary_button, text, title
+from ..theme import PALETTE, card, empty_state, hero_banner, outline_button, primary_button, text, title
 from ..version import APP_VERSION, BUILD_NUMBER
 from .update_view import update_entry
 
@@ -134,56 +134,53 @@ def login_view(app) -> ft.Control:
     check_button.on_click = manual_check
     app.page.on_app_lifecycle_state_change = on_lifecycle
 
+    login_card = card(
+        ft.Column(
+            [
+                title("تسجيل الدخول عبر Telegram", 18),
+                text(
+                    "نستخدم حساب Telegram للتحقق من هويتك دون مشاركة أي كلمة مرور. اضغط الزر أدناه ثم Start داخل المحادثة.",
+                    13,
+                    PALETTE["muted"],
+                    text_align=ft.TextAlign.CENTER,
+                ),
+                ft.Row([progress], alignment=ft.MainAxisAlignment.CENTER),
+                status,
+                start_button,
+                open_button,
+                check_button,
+            ],
+            spacing=10,
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+        ),
+        padding=18,
+    )
+    hero = hero_banner(
+        "مرحباً بك في شاهين",
+        "توصيل سريع وموثوق — نسخة Android الرسمية",
+        "تسجيل الدخول الآمن",
+        "🦅",
+        chips=[f"الإصدار {APP_VERSION}", f"بناء {BUILD_NUMBER}", "Android"],
+    )
     return ft.Column(
         [
             ft.Container(
                 content=ft.Column(
                     [
-                        ft.Container(
-                            content=ft.Text("🦅", size=38),
-                            width=84,
-                            height=84,
-                            bgcolor=PALETTE["brand"],
-                            border_radius=24,
-                            alignment=ft.alignment.center,
-                        ),
-                        eyebrow("توصيل سريع وموثوق"),
-                        title("شاهين", 28),
-                        text("نسخة Android", 12, PALETTE["muted"]),
-                        card(
-                            ft.Column(
-                                [
-                                    text("تسجيل الدخول الآمن", 16, weight=ft.FontWeight.W_800),
-                                    text(
-                                        "نستخدم حساب Telegram للتحقق من هويتك دون مشاركة أي كلمة مرور. سيتم فتح محادثة البوت لتأكيد الدخول.",
-                                        12,
-                                        PALETTE["muted"],
-                                        text_align=ft.TextAlign.CENTER,
-                                    ),
-                                    ft.Container(content=progress, alignment=ft.alignment.center),
-                                    status,
-                                    start_button,
-                                    open_button,
-                                    check_button,
-                                ],
-                                spacing=10,
-                                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                            ),
-                            padding=20,
-                        ),
+                        hero,
+                        login_card,
                         update_entry(app),
-                        text(f"الإصدار {APP_VERSION} (بناء {BUILD_NUMBER}) • جميع البيانات محمية عبر HTTPS", 11, PALETTE["muted"], text_align=ft.TextAlign.CENTER),
+                        text(f"جميع البيانات محمية عبر HTTPS • الإصدار {APP_VERSION} (بناء {BUILD_NUMBER})", 11, PALETTE["muted"], text_align=ft.TextAlign.CENTER),
                     ],
-                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                    spacing=10,
+                    spacing=12,
+                    horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
                 ),
-                padding=24,
-                alignment=ft.alignment.center,
-                expand=True,
+                padding=16,
             )
         ],
         expand=True,
         scroll=ft.ScrollMode.AUTO,
+        horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
         alignment=ft.MainAxisAlignment.CENTER,
     )
 
@@ -202,20 +199,28 @@ def pending_view(app) -> ft.Control:
     return ft.Column(
         [
             ft.Container(
-                content=empty_state(
-                    ft.Icons.HOURGLASS_BOTTOM,
-                    f"{role_label} قيد المراجعة",
-                    "تم استلام بياناتك وسيراجعها فريق الإدارة قريباً. سيتم إشعارك عبر Telegram عند الاعتماد.",
-                    action=primary_button("تحديث الحالة", refresh, ft.Icons.REFRESH),
+                content=ft.Column(
+                    [
+                        hero_banner(role_label + " قيد المراجعة", "سيتم إشعارك عبر Telegram فور اعتماد الحساب.", "حالة الحساب", "⏳", chips=[f"الإصدار {APP_VERSION}"]),
+                        card(
+                            ft.Column(
+                                [
+                                    empty_state(ft.Icons.HOURGLASS_BOTTOM, role_label + " قيد المراجعة", "تم استلام بياناتك وسيراجعها فريق الإدارة قريباً.", action=primary_button("تحديث الحالة", refresh, ft.Icons.REFRESH, expand=True)),
+                                    outline_button("تسجيل الخروج", lambda e: app.logout(), ft.Icons.LOGOUT, expand=True),
+                                ],
+                                spacing=10,
+                            ),
+                            padding=14,
+                        ),
+                        update_entry(app),
+                    ],
+                    spacing=12,
+                    horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
                 ),
-                padding=20,
-            ),
-            ft.Container(
-                content=outline_button("تسجيل الخروج", lambda e: app.logout(), ft.Icons.LOGOUT, expand=True),
-                padding=ft.padding.symmetric(horizontal=20),
-            ),
+                padding=16,
+            )
         ],
         expand=True,
-        alignment=ft.MainAxisAlignment.CENTER,
-        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+        scroll=ft.ScrollMode.AUTO,
+        horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
     )

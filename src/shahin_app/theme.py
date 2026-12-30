@@ -268,3 +268,121 @@ def section_header(heading: str, subtitle: str | None = None, action: ft.Control
     if action:
         controls.append(action)
     return ft.Row(controls, vertical_alignment=ft.CrossAxisAlignment.CENTER)
+
+
+def pill_badge(label: str, bg: str, fg: str, icon: str | None = None) -> ft.Container:
+    children: list[ft.Control] = []
+    if icon:
+        children.append(ft.Icon(icon, size=13, color=fg))
+    children.append(ft.Text(label, size=11, weight=ft.FontWeight.W_700, color=fg))
+    return ft.Container(
+        content=ft.Row(children, spacing=4, tight=True),
+        bgcolor=bg,
+        border_radius=999,
+        padding=ft.padding.symmetric(horizontal=10, vertical=5),
+    )
+
+
+def icon_box(icon: str | None = None, *, emoji: str | None = None, bg: str | None = None, fg: str | None = None, size: int = 52, radius: int = 16) -> ft.Container:
+    if emoji:
+        content: ft.Control = ft.Text(emoji, size=int(size * 0.48))
+    else:
+        content = ft.Icon(icon or ft.Icons.STAR, size=int(size * 0.46), color=fg or PALETTE["brand"])
+    return ft.Container(
+        content=content,
+        width=size,
+        height=size,
+        bgcolor=bg or PALETTE["brand_soft"],
+        border_radius=radius,
+        alignment=ft.alignment.center,
+    )
+
+
+def hero_banner(heading_text: str, subtitle_text: str = "", eyebrow_text: str = "شاهين", icon_text: str = "🦅", chips: list[str] | None = None, trailing: ft.Control | None = None) -> ft.Container:
+    header_row = ft.Row(
+        [
+            ft.Container(
+                content=ft.Text(icon_text, size=27),
+                width=60,
+                height=60,
+                bgcolor="#ffffff22",
+                border_radius=18,
+                alignment=ft.alignment.center,
+            ),
+            ft.Column(
+                [
+                    ft.Text(eyebrow_text, size=11, weight=ft.FontWeight.W_700, color="#ffd2b8"),
+                    ft.Text(heading_text, size=20, weight=ft.FontWeight.W_800, color="#ffffff"),
+                    ft.Text(subtitle_text, size=12, color="#dbe8ee") if subtitle_text else ft.Container(),
+                ],
+                spacing=2,
+                expand=True,
+            ),
+        ],
+        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+        spacing=12,
+    )
+    children: list[ft.Control] = [header_row]
+    if chips:
+        children.append(
+            ft.Row(
+                [
+                    ft.Container(
+                        content=ft.Text(chip, size=11, weight=ft.FontWeight.W_700, color="#ffffff"),
+                        bgcolor="#ffffff20",
+                        border_radius=999,
+                        padding=ft.padding.symmetric(horizontal=11, vertical=5),
+                    )
+                    for chip in chips
+                ],
+                spacing=7,
+                wrap=True,
+            )
+        )
+    if trailing:
+        children.append(trailing)
+    return ft.Container(
+        content=ft.Column(children, spacing=13),
+        gradient=ft.LinearGradient(colors=[PALETTE["ink"], "#1d4c5d", PALETTE["brand"]], begin=ft.alignment.top_right, end=ft.alignment.bottom_left),
+        border_radius=22,
+        padding=20,
+    )
+
+
+def stat_tile(label: str, value: str, icon: str | None = None, tone: str | None = None) -> ft.Container:
+    tone = tone or PALETTE["brand"]
+    icon_value = icon or ft.Icons.STAR
+    bg = PALETTE["brand_soft"]
+    if tone == PALETTE["teal"]:
+        bg = PALETTE["teal_soft"]
+    elif tone == PALETTE["success"]:
+        bg = PALETTE["green_soft"]
+    elif tone == PALETTE["warning"]:
+        bg = PALETTE["warning_soft"]
+    return ft.Container(
+        content=ft.Column(
+            [
+                ft.Row(
+                    [
+                        ft.Text(label, size=11, color=PALETTE["muted"], weight=ft.FontWeight.W_600, expand=True),
+                        ft.Container(
+                            content=ft.Icon(icon_value, size=16, color=tone),
+                            width=30,
+                            height=30,
+                            bgcolor=bg,
+                            border_radius=9,
+                            alignment=ft.alignment.center,
+                        ),
+                    ],
+                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                ),
+                ft.Text(value, size=17, weight=ft.FontWeight.W_800, color=PALETTE["ink"]),
+            ],
+            spacing=6,
+        ),
+        bgcolor=PALETTE["surface"],
+        border=ft.border.all(1, PALETTE["line"]),
+        border_radius=16,
+        padding=12,
+        expand=True,
+    )

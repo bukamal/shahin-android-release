@@ -7,8 +7,8 @@ import flet as ft
 from ..api import ApiError
 from .update_view import update_entry
 from ..theme import (
-    PALETTE, card, danger_button, empty_state, info_row, money, outline_button,
-    primary_button, section_header, soft_box, status_pill, text, text_field, title, top_bar,
+    PALETTE, card, danger_button, empty_state, hero_banner, info_row, money, outline_button,
+    primary_button, section_header, soft_box, stat_tile, status_pill, text, text_field, title, top_bar,
 )
 
 ADMIN_SECTIONS = [
@@ -26,6 +26,22 @@ ADMIN_SECTIONS = [
     ("cities", "المدن"),
     ("support", "الدعم"),
 ]
+ADMIN_META = {
+    "dashboard": ("مركز إدارة شاهين", "راقب الطلبات والمالية والمستخدمين", "🦅"),
+    "pending_orders": ("مراجعة طلبات الدفع", "تحقق من الإيصالات واعتمد الطلبات", "🧾"),
+    "approvals": ("طلبات التسجيل", "راجع المتاجر والسائقين الجدد", "👤"),
+    "shops": ("إدارة المتاجر", "الاعتماد، الفتح والإغلاق", "🏪"),
+    "riders": ("إدارة السائقين", "الاعتماد والتعليق والحذف", "🛵"),
+    "finance": ("المالية والمستحقات", "الإيرادات والعمولات والمستحقات", "💰"),
+    "refunds": ("الاسترداد", "إلغاء الطلبات المدفوعة وصرف المبالغ", "↩️"),
+    "pricing": ("التسعير والعمولة", "أجرة التوصيل ونسب عمولة المتجر والسائق", "⚙️"),
+    "admins": ("إدارة الأدمن", "إضافة المشرفين وسحب الصلاحيات", "🛡️"),
+    "ratings": ("التقييمات", "مراجعة تقييمات العملاء", "⭐"),
+    "reports": ("الطلبات المكتملة", "تقارير الطلبات والعمولات", "📊"),
+    "cities": ("المدن", "إدارة مدن الخدمة", "📍"),
+    "support": ("الدعم الفني", "محادثات العملاء والمتاجر والسائقين", "💬"),
+}
+
 
 
 def admin_shell(app) -> ft.Control:
@@ -71,7 +87,15 @@ def admin_shell(app) -> ft.Control:
         show_back=False,
         actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: app.refresh())],
     )
-    body = ft.Column([selector, *controls], spacing=11)
+    meta_title, meta_subtitle, meta_icon = ADMIN_META.get(app.admin_section, ADMIN_META["dashboard"])
+    body = ft.Column(
+        [
+            hero_banner(meta_title, meta_subtitle, "لوحة الإدارة", meta_icon, chips=[labels.get(app.admin_section, "مركز التحكم")]),
+            selector,
+            *controls,
+        ],
+        spacing=11,
+    )
     return ft.Column([header, ft.Container(content=ft.Column([body], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
 
 
@@ -83,25 +107,10 @@ def admin_dashboard(app) -> list[ft.Control]:
         pending_orders = app.api.get("/api/admin/orders/pending", params={"limit": 5}) or []
         pending_approvals = int(stats.get("pending_shops") or 0) + int(stats.get("pending_riders") or 0)
         controls.append(
-            ft.Container(
-                content=ft.Column(
-                    [
-                        text("نظرة شاملة", 12, "#ffd2b8", weight=ft.FontWeight.W_700),
-                        title("مركز إدارة شاهين", 20),
-                        text("راقب الطلبات، اعتمد المستخدمين، وتابع المالية والتسعير.", 12, "#dbe8ee"),
-                    ],
-                    spacing=2,
-                ),
-                bgcolor=PALETTE["ink"],
-                border_radius=20,
-                padding=18,
-            )
-        )
-        controls.append(
             ft.Row(
                 [
-                    card(ft.Column([text(str(stats.get("today_orders") or 0), 18, PALETTE["brand"], weight=ft.FontWeight.W_800), text("طلبات اليوم", 11, PALETTE["muted"])], horizontal_alignment=ft.CrossAxisAlignment.CENTER), padding=12, expand=True),
-                    card(ft.Column([text(money(stats.get("today_revenue")), 14, PALETTE["brand"], weight=ft.FontWeight.W_800), text("قيمة الطلبات اليوم", 11, PALETTE["muted"])], horizontal_alignment=ft.CrossAxisAlignment.CENTER), padding=12, expand=True),
+                    stat_tile("طلبات اليوم", str(stats.get("today_orders") or 0), ft.Icons.RECEIPT_LONG),
+                    stat_tile("قيمة الطلبات اليوم", money(stats.get("today_revenue")), ft.Icons.TRENDING_UP if hasattr(ft.Icons, "TRENDING_UP") else ft.Icons.STAR, PALETTE["success"]),
                 ],
                 spacing=8,
             )
@@ -109,8 +118,8 @@ def admin_dashboard(app) -> list[ft.Control]:
         controls.append(
             ft.Row(
                 [
-                    card(ft.Column([text(money(finance.get("total_platform_fees")), 14, PALETTE["brand"], weight=ft.FontWeight.W_800), text("إيراد المنصة", 11, PALETTE["muted"])], horizontal_alignment=ft.CrossAxisAlignment.CENTER), padding=12, expand=True),
-                    card(ft.Column([text(str(pending_approvals), 18, PALETTE["brand"], weight=ft.FontWeight.W_800), text("طلبات موافقة", 11, PALETTE["muted"])], horizontal_alignment=ft.CrossAxisAlignment.CENTER), padding=12, expand=True),
+                    stat_tile("إيراد المنصة", money(finance.get("total_platform_fees")), ft.Icons.ACCOUNT_BALANCE_WALLET, PALETTE["teal"]),
+                    stat_tile("طلبات موافقة", str(pending_approvals), ft.Icons.PERSON_ADD, PALETTE["warning"]),
                 ],
                 spacing=8,
             )

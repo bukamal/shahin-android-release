@@ -4,8 +4,8 @@ import flet as ft
 
 from ..api import ApiError
 from ..theme import (
-    PALETTE, card, empty_state, info_row, money, outline_button,
-    primary_button, soft_box, status_label, status_pill, text, text_field, title, top_bar,
+    PALETTE, card, empty_state, hero_banner, info_row, money, outline_button,
+    primary_button, soft_box, status_label, text, text_field, title, top_bar,
 )
 
 
@@ -97,7 +97,35 @@ def support_view(app, show_back: bool = True) -> ft.Control:
             app.toast(exc.message, error=True)
 
     send_button = primary_button("إرسال", send, ft.Icons.SEND)
-    header = top_bar(app, "الدعم الفني", "فريق شاهين معك", show_back=show_back, actions=[ft.IconButton(icon=ft.Icons.REFRESH, on_click=load, icon_color=PALETTE["brand"])])
+    header_children: list[ft.Control] = []
+    if show_back:
+        header_children.append(ft.IconButton(icon=ft.Icons.ARROW_FORWARD, icon_color="#ffffff", on_click=lambda e: app.back()))
+    header_children.extend(
+        [
+            ft.Container(content=ft.Text("🦅", size=22), width=46, height=46, bgcolor="#ffffff22", border_radius=14, alignment=ft.alignment.center),
+            ft.Column(
+                [
+                    text("الدعم الفني", 11, "#ffd2b8", weight=ft.FontWeight.W_700),
+                    title("محادثة الدعم", 18),
+                    text("فريق شاهين معك", 11, "#dbe8ee"),
+                ],
+                spacing=1,
+                expand=True,
+            ),
+            ft.Container(
+                content=ft.Row([ft.Icon(ft.Icons.CIRCLE, size=8, color="#3ecf8e"), text("متصل", 11, "#ffffff", weight=ft.FontWeight.W_700)], spacing=5, tight=True),
+                bgcolor="#ffffff20",
+                border_radius=999,
+                padding=ft.padding.symmetric(horizontal=10, vertical=5),
+            ),
+            ft.IconButton(icon=ft.Icons.REFRESH, on_click=load, icon_color="#ffffff"),
+        ]
+    )
+    header = ft.Container(
+        content=ft.Row(header_children, vertical_alignment=ft.CrossAxisAlignment.CENTER, spacing=9),
+        gradient=ft.LinearGradient(colors=[PALETTE["ink"], "#1d4c5d", PALETTE["brand"]], begin=ft.alignment.top_right, end=ft.alignment.bottom_left),
+        padding=ft.padding.symmetric(horizontal=12, vertical=12),
+    )
     input_row = ft.Container(
         content=ft.Row([ft.Container(content=message_input, expand=True), send_button], vertical_alignment=ft.CrossAxisAlignment.CENTER, spacing=8),
         bgcolor=PALETTE["surface"],
@@ -136,16 +164,8 @@ def tracking_view(app, order_id: int) -> ft.Control:
             orders = app.api.my_orders()
             order = next((o for o in orders if int(o.get("id", 0)) == int(order_id)), None)
             status = status_data.get("status")
-            status_header = card(
-                ft.Column(
-                    [
-                        ft.Row([title(f"طلب #{order_id}", 18), status_pill(status)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
-                        text(status_label(status), 16, weight=ft.FontWeight.W_800),
-                    ],
-                    spacing=6,
-                )
-            )
-            content.controls.append(status_header)
+            status_emojis = {"verifying": "🧾", "pending": "⏳", "paid": "💰", "preparing": "👨‍🍳", "ready_for_pickup": "📦", "delivering": "🛵", "completed": "✅", "rejected": "❌", "refunded": "↩️"}
+            content.controls.append(hero_banner(f"طلب #{order_id}", status_label(status), "تتبع الطلب", status_emojis.get(status, "📦"), chips=[status_label(status)]))
             steps = [("paid", "مدفوع"), ("preparing", "تحضير"), ("ready_for_pickup", "جاهز"), ("delivering", "توصيل"), ("completed", "مكتمل")]
             order_steps = ["paid", "preparing", "ready_for_pickup", "delivering", "completed"]
             current_index = order_steps.index(status) if status in order_steps else -1

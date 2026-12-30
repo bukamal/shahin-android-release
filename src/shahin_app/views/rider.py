@@ -4,8 +4,8 @@ import flet as ft
 
 from ..api import ApiError
 from ..theme import (
-    PALETTE, card, danger_button, empty_state, info_row, money, outline_button,
-    primary_button, section_header, soft_box, status_pill, text, title, top_bar,
+    PALETTE, card, danger_button, empty_state, hero_banner, info_row, money, outline_button,
+    primary_button, section_header, soft_box, stat_tile, status_pill, text, top_bar,
 )
 from .common import support_view
 from .update_view import update_entry
@@ -81,12 +81,13 @@ def rider_available(app) -> ft.Control:
         stats = app.api.rider_stats() or {}
         app.api.rider_online(True)
         orders = app.api.rider_available() or []
+        content.controls.append(hero_banner("جاهز للانطلاق؟", "الطلبات الجاهزة للاستلام تظهر هنا فوراً", "لوحة السائق", "🛵", chips=[f"{len(orders)} طلب متاح", "متصل"]))
         content.controls.append(
             ft.Row(
                 [
-                    card(ft.Column([text(str(stats.get("today_orders") or 0), 18, PALETTE["brand"], weight=ft.FontWeight.W_800), text("طلبات اليوم", 11, PALETTE["muted"])], horizontal_alignment=ft.CrossAxisAlignment.CENTER), padding=12, expand=True),
-                    card(ft.Column([text(money(stats.get("today_earnings")), 14, PALETTE["brand"], weight=ft.FontWeight.W_800), text("صافي الربح", 11, PALETTE["muted"])], horizontal_alignment=ft.CrossAxisAlignment.CENTER), padding=12, expand=True),
-                    card(ft.Column([text(str(stats.get("rating") and round(float(stats["rating"]), 1) or "-"), 18, PALETTE["brand"], weight=ft.FontWeight.W_800), text("التقييم", 11, PALETTE["muted"])], horizontal_alignment=ft.CrossAxisAlignment.CENTER), padding=12, expand=True),
+                    stat_tile("طلبات اليوم", str(stats.get("today_orders") or 0), ft.Icons.LIST_ALT),
+                    stat_tile("صافي الربح", money(stats.get("today_earnings")), ft.Icons.WALLET, PALETTE["success"]),
+                    stat_tile("التقييم", str(stats.get("rating") and round(float(stats["rating"]), 1) or "-"), ft.Icons.STAR, PALETTE["warning"]),
                 ],
                 spacing=8,
             )
@@ -149,6 +150,7 @@ def rider_active(app) -> ft.Control:
             status_data = app.api.order_status(order_id)
             shop_phone = order.get("shop_phone") or ""
             customer_phone = order.get("customer_phone") or ""
+            content.controls.append(hero_banner(f"#{order_id} — {order.get('shop_name')}", order.get("address") or "الطلب قيد التوصيل", "الطلب النشط", "🛵", chips=["قيد التوصيل"]))
             content.controls.append(
                 card(
                     ft.Column(
@@ -235,6 +237,7 @@ def rider_history(app) -> ft.Control:
     content = ft.Column(spacing=10)
     try:
         orders = app.api.rider_history() or []
+        content.controls.append(hero_banner("سجل التوصيلات", "آخر الطلبات المكتملة وأرباحها", "السجل", "📋", chips=[f"{len(orders)} طلب"]))
         if not orders:
             content.controls.append(empty_state(ft.Icons.HISTORY, "لا يوجد سجل بعد", "ستظهر هنا توصيلاتك المكتملة مع الأرباح."))
         for order in orders:
@@ -271,11 +274,12 @@ def rider_account(app) -> ft.Control:
             app.toast(exc.message, error=True)
     content.controls.extend(
         [
-            card(ft.Column([title(app.user.get("name") or "سائق شاهين", 18), text(app.user.get("phone") or "", 12, PALETTE["muted"]), ft.Switch(label="متصل لاستقبال الطلبات", value=True, active_color=PALETTE["brand"], on_change=toggle_online)], spacing=8)),
+            hero_banner(app.user.get("name") or "سائق شاهين", app.user.get("phone") or "لا يوجد رقم هاتف", "حسابي", (app.user.get("name") or "س")[:1], chips=["سائق معتمد"]),
+            card(ft.Column([text("حالة استقبال الطلبات", 14, weight=ft.FontWeight.W_800), ft.Switch(label="متصل لاستقبال الطلبات", value=True, active_color=PALETTE["brand"], on_change=toggle_online)], spacing=8)),
             ft.Row(
                 [
-                    card(ft.Column([text(str(stats.get("today_orders") or 0), 18, PALETTE["brand"], weight=ft.FontWeight.W_800), text("طلبات اليوم", 11, PALETTE["muted"])], horizontal_alignment=ft.CrossAxisAlignment.CENTER), padding=12, expand=True),
-                    card(ft.Column([text(money(stats.get("today_earnings")), 14, PALETTE["brand"], weight=ft.FontWeight.W_800), text("أرباح اليوم", 11, PALETTE["muted"])], horizontal_alignment=ft.CrossAxisAlignment.CENTER), padding=12, expand=True),
+                    stat_tile("طلبات اليوم", str(stats.get("today_orders") or 0), ft.Icons.LIST_ALT),
+                    stat_tile("أرباح اليوم", money(stats.get("today_earnings")), ft.Icons.WALLET, PALETTE["success"]),
                 ],
                 spacing=8,
             ),

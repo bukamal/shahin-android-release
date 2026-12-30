@@ -6,8 +6,8 @@ import flet as ft
 
 from ..api import ApiError
 from ..theme import (
-    PALETTE, card, danger_button, empty_state, eyebrow, info_row, money, outline_button,
-    primary_button, section_header, status_pill, text, text_field, title, top_bar,
+    PALETTE, card, danger_button, empty_state, hero_banner, info_row, money, outline_button,
+    primary_button, section_header, stat_tile, status_pill, text, text_field, title, top_bar,
 )
 from .common import order_breakdown, support_view, tracking_view
 from .update_view import update_entry
@@ -183,18 +183,12 @@ def customer_home(app) -> ft.Control:
 
     search_input.on_change = lambda e: render_shops()
     header = top_bar(app, "شاهين", "اطلب من أقرب المتاجر", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=load_shops)])
-    hero = ft.Container(
-        content=ft.Column(
-            [
-                eyebrow("توصيل سريع وموثوق"),
-                title("ماذا تشتهي اليوم؟", 20),
-                text("تصفح المتاجر القريبة وأضف طلبك إلى السلة.", 12, "#dbe8ee"),
-            ],
-            spacing=3,
-        ),
-        bgcolor=PALETTE["ink"],
-        border_radius=20,
-        padding=18,
+    hero = hero_banner(
+        "ماذا تشتهي اليوم؟",
+        "تصفح المتاجر القريبة وأضف طلبك إلى السلة.",
+        "توصيل سريع وموثوق",
+        "🦅",
+        chips=["متاجر قريبة", "أسعار واضحة", "توصيل سريع"],
     )
     body = ft.Column(
         [
@@ -224,6 +218,7 @@ def customer_home(app) -> ft.Control:
 def shop_menu_view(app, shop: dict) -> ft.Control:
     shop_id = int(shop["id"])
     content_column = ft.Column(spacing=12)
+    content_column.controls.append(hero_banner(shop.get("shop_name") or shop.get("name") or "المتجر", "اختر منتجاتك وأضفها إلى السلة", "قائمة المتجر", "🏪", chips=["منتجات المتجر", "طلب سريع"]))
     cart_label = text("", 12, "#ffffff", weight=ft.FontWeight.W_700)
 
     def update_cart_bar():
@@ -334,6 +329,7 @@ def customer_cart(app) -> ft.Control:
 
     def render_items():
         content.controls.clear()
+        content.controls.append(hero_banner("سلة المشتريات", "راجع منتجاتك ثم حدد موقع التسليم", "إتمام الطلب", "🛒", chips=[f"{cart_count(app)} قطعة", money(cart_subtotal(app))]))
         if not app.cart:
             content.controls.append(
                 empty_state(ft.Icons.SHOPPING_CART, "السلة فارغة", "تصفح المتاجر وأضف منتجاتك المفضلة.", action=primary_button("تصفح المتاجر", lambda e: (setattr(app, "customer_tab", "home"), app.refresh()), ft.Icons.STORE))
@@ -556,7 +552,7 @@ def order_success_view(app, data: dict) -> ft.Control:
         ]
     body = ft.Column(
         [
-            empty_state(ft.Icons.CHECK_CIRCLE, f"تم إنشاء الطلب #{order_id}", f"المبلغ الإجمالي: {money(data.get('total'))}"),
+            hero_banner(f"تم إنشاء الطلب #{order_id}", f"المبلغ الإجمالي: {money(data.get('total'))}", "نجاح الطلب", "✅", chips=["بانتظار إثبات الدفع"]),
             card(ft.Column([text("الدفع عبر شام كاش", 15, weight=ft.FontWeight.W_800), *payment_controls], spacing=8)) if payment_controls else card(text("يرجى إرسال إثبات الدفع إلى الإدارة.", 13, PALETTE["muted"])),
             primary_button("رفع صورة إيصال الدفع", choose_receipt, ft.Icons.UPLOAD_FILE, expand=True),
             upload_status,
@@ -628,6 +624,7 @@ def customer_orders(app) -> ft.Control:
 
     try:
         orders = app.api.my_orders() or []
+        content.controls.append(hero_banner("طلباتي", "تابع طلباتك وأعد طلبك المفضل", "سجل الطلبات", "📋", chips=[f"{len(orders)} طلب"]))
         if not orders:
             content.controls.append(empty_state(ft.Icons.LIST_ALT, "لا توجد طلبات", "ابدأ بتصفح المتاجر واطلب وجبتك المفضلة.", action=primary_button("تصفح المتاجر", lambda e: (setattr(app, "customer_tab", "home"), app.refresh()), ft.Icons.STORE)))
         for order in orders:
@@ -680,19 +677,17 @@ def customer_profile(app) -> ft.Control:
         phone_field.value = user.get("phone") or ""
         content.controls.extend(
             [
-                card(
-                    ft.Row(
-                        [
-                            ft.Container(content=text((user.get("name") or "ز")[:1], 24, "#ffffff", weight=ft.FontWeight.W_800), width=62, height=62, bgcolor=PALETTE["brand"], border_radius=19, alignment=ft.alignment.center),
-                            ft.Column([title(user.get("name") or "زبون شاهين", 18), text({"customer": "زبون", "shop": "تاجر", "rider": "سائق", "admin": "إدارة"}.get(user.get("role"), "زبون"), 12, PALETTE["muted"])], spacing=2),
-                        ],
-                        spacing=12,
-                    )
+                hero_banner(
+                    user.get("name") or "زبون شاهين",
+                    f"{user.get('phone') or 'لا يوجد رقم هاتف'}",
+                    "حسابي",
+                    (user.get("name") or "ز")[:1],
+                    chips=[{"customer": "زبون", "shop": "تاجر", "rider": "سائق", "admin": "إدارة"}.get(user.get("role"), "زبون")],
                 ),
                 ft.Row(
                     [
-                        card(ft.Column([text(str(len(orders)), 20, PALETTE["brand"], weight=ft.FontWeight.W_800), text("إجمالي الطلبات", 11, PALETTE["muted"])], horizontal_alignment=ft.CrossAxisAlignment.CENTER), padding=14, expand=True),
-                        card(ft.Column([text(money(spent), 16, PALETTE["brand"], weight=ft.FontWeight.W_800), text("إجمالي الإنفاق", 11, PALETTE["muted"])], horizontal_alignment=ft.CrossAxisAlignment.CENTER), padding=14, expand=True),
+                        stat_tile("إجمالي الطلبات", str(len(orders)), ft.Icons.LIST_ALT),
+                        stat_tile("إجمالي الإنفاق", money(spent), ft.Icons.ACCOUNT_BALANCE_WALLET, PALETTE["teal"]),
                     ],
                     spacing=10,
                 ),
