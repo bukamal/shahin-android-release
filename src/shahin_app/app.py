@@ -1,6 +1,10 @@
 from __future__ import annotations
 
 import base64
+import json
+import os
+import tempfile
+from pathlib import Path
 from typing import Callable
 
 import flet as ft
@@ -22,6 +26,7 @@ except Exception:
 
 from .api import ApiError, ShahinAPI
 from .config import CART_KEY, SESSION_TOKEN_KEY
+from .logo_data import FALCON_LOGO_B64
 from .theme import PALETTE, empty_state, loading_view, primary_button, text, title
 
 
@@ -63,23 +68,78 @@ class ShahinApp:
             pass
 
     # ---------- Persistence ----------
+    def _session_file(self) -> Path:
+        base = os.environ.get("FLET_APP_STORAGE_DATA") or os.environ.get("FLET_APP_STORAGE_TEMP")
+        directory = Path(base) if base else Path.home() / ".shahin_android"
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+        except Exception:
+            directory = Path(tempfile.gettempdir()) / "shahin_android"
+            directory.mkdir(parents=True, exist_ok=True)
+        return directory / "session.json"
+
+    def _file_read(self) -> dict:
+        try:
+            path = self._session_file()
+            if path.is_file():
+                data = json.loads(path.read_text(encoding="utf-8"))
+                return data if isinstance(data, dict) else {}
+        except Exception:
+            pass
+        return {}
+
+    def _file_write(self, data: dict):
+        try:
+            path = self._session_file()
+            path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            try:
+                os.chmod(path, 0o600)
+            except Exception:
+                pass
+        except Exception:
+            pass
+
     def _storage_get(self, key: str):
         try:
-            return self.page.client_storage.get(key)
+            value = self.page.client_storage.get(key)
+            if value is not None:
+                return value
         except Exception:
-            return None
+            pass
+        data = self._file_read()
+        if key == SESSION_TOKEN_KEY:
+            return data.get("token")
+        if key == CART_KEY:
+            return data.get("cart")
+        return data.get(key)
 
     def _storage_set(self, key: str, value):
         try:
             self.page.client_storage.set(key, value)
         except Exception:
             pass
+        data = self._file_read()
+        if key == SESSION_TOKEN_KEY:
+            data["token"] = value
+        elif key == CART_KEY:
+            data["cart"] = value
+        else:
+            data[key] = value
+        self._file_write(data)
 
     def _storage_remove(self, key: str):
         try:
             self.page.client_storage.remove(key)
         except Exception:
             pass
+        data = self._file_read()
+        if key == SESSION_TOKEN_KEY:
+            data.pop("token", None)
+        elif key == CART_KEY:
+            data.pop("cart", None)
+        else:
+            data.pop(key, None)
+        self._file_write(data)
 
     def save_session(self, token: str):
         self.api.set_token(token)
@@ -109,9 +169,41 @@ class ShahinApp:
                 self.user = self.api.me()
                 self.route_user()
                 return
-            except ApiError:
-                self.clear_session()
+            except ApiError as exc:
+                if exc.status in (401, 403):
+                    self.clear_session()
+                else:
+                    self.show_connection_error(exc)
+                    return
         self.show_login()
+
+    def show_connection_error(self, exc: Exception):
+        def retry(e=None):
+            self.boot()
+
+        def switch_account(e=None):
+            self.clear_session()
+            self.show_login()
+
+        self.show(
+            lambda: ft.Container(
+                content=ft.Column(
+                    [
+                        ft.Image(src_base64=FALCON_LOGO_B64, width=110, height=110),
+                        title("تعذر الاتصال بالخادم", 18),
+                        text("تم الاحتفاظ بجلستك. تحقق من اتصال الإنترنت ثم أعد المحاولة.", 13, PALETTE["muted"], text_align=ft.TextAlign.CENTER),
+                        text(str(exc), 11, PALETTE["muted"], text_align=ft.TextAlign.CENTER),
+                        primary_button("إعادة المحاولة", retry, ft.Icons.REFRESH, expand=True),
+                        ft.TextButton("تسجيل الدخول بحساب آخر", on_click=switch_account),
+                    ],
+                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                    spacing=10,
+                ),
+                padding=24,
+                expand=True,
+                alignment=ft.alignment.center,
+            )
+        )
 
     def show_login(self):
         from .views.auth import login_view

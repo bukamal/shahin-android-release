@@ -173,7 +173,8 @@ def customer_home(app) -> ft.Control:
         cities = app.api.cities() or []
         city_dropdown.options = [ft.DropdownOption(key=str(c["id"]), text=c["name"]) for c in cities]
         if cities:
-            city_dropdown.value = str(cities[0]["id"])
+            default_city = next((c for c in cities if c.get("name") == "درعا"), cities[0])
+            city_dropdown.value = str(default_city["id"])
             state["city"] = city_dropdown.value
         city_dropdown.on_change = on_city
         categories_cache["items"] = app.api.categories() or []

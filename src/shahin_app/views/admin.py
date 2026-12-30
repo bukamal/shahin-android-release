@@ -8,7 +8,7 @@ from ..api import ApiError
 from .update_view import update_entry
 from ..theme import (
     col,
-    PALETTE, card, danger_button, empty_state, hero_banner, info_row, money, outline_button,
+    PALETTE, card, danger_button, empty_state, hero_banner, icon_box, info_row, money, outline_button,
     primary_button, section_header, soft_box, stat_tile, status_pill, text, text_field, title, top_bar,
 )
 
@@ -25,6 +25,7 @@ ADMIN_SECTIONS = [
     ("ratings", "التقييمات"),
     ("reports", "الطلبات المكتملة"),
     ("cities", "المدن"),
+    ("shop_categories", "فئات المتاجر"),
     ("support", "الدعم"),
 ]
 ADMIN_META = {
@@ -40,6 +41,7 @@ ADMIN_META = {
     "ratings": ("التقييمات", "مراجعة تقييمات العملاء", "⭐"),
     "reports": ("الطلبات المكتملة", "تقارير الطلبات والعمولات", "📊"),
     "cities": ("المدن", "إدارة مدن الخدمة", "📍"),
+    "shop_categories": ("فئات المتاجر", "إضافة وتعديل وحذف فئات المتاجر", "🏷️"),
     "support": ("الدعم الفني", "محادثات العملاء والمتاجر والسائقين", "💬"),
 }
 
@@ -78,6 +80,7 @@ def admin_shell(app) -> ft.Control:
         "ratings": lambda: admin_ratings(app),
         "reports": lambda: admin_reports(app),
         "cities": lambda: admin_cities(app),
+        "shop_categories": lambda: admin_shop_categories(app),
         "support": lambda: admin_support_users(app),
     }
     controls = builders.get(app.admin_section, builders["dashboard"])()
@@ -686,6 +689,81 @@ def _delete_city(app, city_id: int):
         app.toast(exc.message, error=True)
 
 
+def admin_shop_categories(app) -> list[ft.Control]:
+    controls: list[ft.Control] = []
+
+    def open_dialog(category: dict | None = None):
+        name_input = text_field("اسم الفئة", value=(category or {}).get("name") or "")
+        icon_input = text_field("الأيقونة (رمز تعبيري)", value=(category or {}).get("icon") or "", hint="مثال: 🍔")
+        error_text = text("", 12, PALETTE["danger"])
+
+        def close(ev=None):
+            app.close_dialog(dialog)
+
+        def submit(ev=None):
+            name = (name_input.value or "").strip()
+            if not name:
+                error_text.value = "اسم الفئة مطلوب"
+                app.page.update()
+                return
+            payload = {"name": name, "icon": (icon_input.value or "").strip()}
+            try:
+                if category:
+                    app.api.put(f"/api/admin/shop-categories/{category['id']}", json=payload)
+                else:
+                    app.api.post("/api/admin/shop-categories", json=payload)
+                close()
+                app.toast("تم حفظ الفئة", success=True)
+                app.refresh()
+            except ApiError as exc:
+                error_text.value = exc.message
+                app.page.update()
+
+        dialog = ft.AlertDialog(
+            modal=True,
+            title=title("تعديل فئة المتاجر" if category else "إضافة فئة متاجر", 16),
+            content=col([name_input, icon_input, error_text], tight=True, spacing=8),
+            actions=[ft.TextButton("إلغاء", on_click=close), ft.FilledButton("حفظ", bgcolor=PALETTE["brand"], color="#fff", on_click=submit)],
+        )
+        app.show_dialog(dialog)
+
+    def remove(category_id: int):
+        def do():
+            try:
+                app.api.delete(f"/api/admin/shop-categories/{category_id}")
+                app.toast("تم حذف الفئة", success=True)
+                app.refresh()
+            except ApiError as exc:
+                app.toast(exc.message, error=True)
+        app.confirm("حذف الفئة؟", "سيتم إلغاء ربط المتاجر المرتبطة بها بهذه الفئة.", do)
+
+    controls.append(primary_button("إضافة فئة متاجر", lambda e: open_dialog(None), ft.Icons.ADD, expand=True))
+    try:
+        categories = app.api.get("/api/admin/shop-categories") or []
+        if not categories:
+            controls.append(empty_state(ft.Icons.CATEGORY if hasattr(ft.Icons, "CATEGORY") else ft.Icons.FOLDER, "لا توجد فئات متاجر", "أضف فئات مثل مطعم، سوبرماركت، صيدلية، مخبز."))
+        for category in categories:
+            cat_id = int(category["id"])
+            controls.append(
+                card(
+                    ft.Row(
+                        [
+                            icon_box(emoji=category.get("icon") or "🏷️", bg=PALETTE["brand_soft"], fg=PALETTE["brand_dark"], size=44, radius=13),
+                            text(category.get("name") or "", 14, weight=ft.FontWeight.W_800, expand=True),
+                            outline_button("تعديل", lambda e, c=category: open_dialog(c), ft.Icons.EDIT, expand=False),
+                            danger_button("حذف", lambda e, cid=cat_id: remove(cid), ft.Icons.DELETE, expand=False),
+                        ],
+                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                        spacing=7,
+                    ),
+                    padding=12,
+                )
+            )
+    except ApiError as exc:
+        controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل الفئات", exc.message))
+    return controls
+
+
 def admin_support_users(app) -> list[ft.Control]:
     controls: list[ft.Control] = []
     try:
@@ -717,31 +795,41 @@ def admin_support_users(app) -> list[ft.Control]:
 
 
 def admin_support_chat(app, user_id: int) -> ft.Control:
-    messages_list = ft.ListView(expand=True, spacing=8, padding=12, auto_scroll=True)
+    messages_column = ft.Column(spacing=8, expand=True, scroll=ft.ScrollMode.AUTO, auto_scroll=True)
     message_input = text_field("ردك", hint="اكتب رداً...")
     title_text = text("محادثة الدعم", 16, weight=ft.FontWeight.W_800)
 
     def load(e=None):
         try:
             messages = app.api.get(f"/api/admin/support/messages/{user_id}") or []
-            messages_list.controls.clear()
+            messages_column.controls.clear()
             if messages and messages[0].get("user_name"):
                 title_text.value = f"{messages[0].get('user_name')} • {messages[0].get('user_role') or ''}"
             if not messages:
-                messages_list.controls.append(empty_state(ft.Icons.SUPPORT_AGENT, "لا توجد رسائل بعد", "ابدأ الرد على المستخدم."))
+                messages_column.controls.append(empty_state(ft.Icons.SUPPORT_AGENT, "لا توجد رسائل بعد", "ابدأ الرد على المستخدم."))
             for item in messages:
                 is_admin = bool(item.get("is_from_admin"))
                 body = ft.Container(
-                    content=col([text("أنت" if is_admin else (item.get("user_name") or "المستخدم"), 10, "#fff" if is_admin else PALETTE["muted"]), text(item.get("message", ""), 13, "#fff" if is_admin else PALETTE["ink"])], spacing=2),
-                    bgcolor=PALETTE["brand"] if is_admin else PALETTE["surface"],
-                    border=ft.border.all(1, PALETTE["brand"] if is_admin else PALETTE["line"]),
+                    content=ft.Column(
+                        [
+                            text("أنت" if is_admin else (item.get("user_name") or "المستخدم"), 10, "#d8eef2" if is_admin else PALETTE["muted"]),
+                            text(item.get("message", ""), 14, "#ffffff" if is_admin else PALETTE["ink"]),
+                        ],
+                        spacing=2,
+                        tight=True,
+                    ),
+                    bgcolor=PALETTE["teal"] if is_admin else "#ffffff",
+                    border=ft.border.all(1, PALETTE["teal"] if is_admin else PALETTE["line"]),
                     border_radius=16,
-                    padding=ft.padding.symmetric(horizontal=12, vertical=8),
+                    padding=ft.padding.symmetric(horizontal=13, vertical=9),
                 )
-                messages_list.controls.append(ft.Row([body], alignment=ft.MainAxisAlignment.END if is_admin else ft.MainAxisAlignment.START))
+                messages_column.controls.append(ft.Row([body], alignment=ft.MainAxisAlignment.END if is_admin else ft.MainAxisAlignment.START))
         except ApiError as exc:
-            messages_list.controls = [empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل المحادثة", exc.message)]
-        app.page.update()
+            messages_column.controls = [empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل المحادثة", exc.message)]
+        try:
+            app.page.update()
+        except Exception:
+            pass
 
     def send(e=None):
         message = (message_input.value or "").strip()
@@ -757,4 +845,12 @@ def admin_support_chat(app, user_id: int) -> ft.Control:
     input_row = ft.Container(content=ft.Row([ft.Container(content=message_input, expand=True), primary_button("إرسال", send, ft.Icons.SEND)], spacing=8), bgcolor=PALETTE["surface"], border=ft.border.only(top=ft.BorderSide(1, PALETTE["line"])), padding=ft.padding.symmetric(horizontal=12, vertical=8))
     load()
     header = top_bar(app, "محادثة الدعم", "الرد على المستخدم", actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["teal"], on_click=load)])
-    return col([header, ft.Container(content=messages_list, expand=True, bgcolor="#f7f9fb"), input_row], expand=True, spacing=0)
+    return ft.Column(
+        [
+            header,
+            ft.Container(content=messages_column, expand=True, bgcolor="#eaf1f4", padding=12),
+            input_row,
+        ],
+        expand=True,
+        spacing=0,
+    )

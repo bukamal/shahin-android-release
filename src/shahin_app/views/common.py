@@ -3,6 +3,7 @@ from __future__ import annotations
 import flet as ft
 
 from ..api import ApiError
+from ..logo_data import FALCON_LOGO_B64
 from ..theme import (
     col,
     PALETTE, card, empty_state, hero_banner, info_row, money, outline_button,
@@ -43,15 +44,15 @@ def order_breakdown(order: dict) -> ft.Control:
 
 
 def support_view(app, show_back: bool = True) -> ft.Control:
-    messages_list = ft.ListView(expand=True, spacing=8, padding=12, auto_scroll=True)
+    messages_column = ft.Column(spacing=8, expand=True, scroll=ft.ScrollMode.AUTO, auto_scroll=True)
     message_input = text_field("رسالتك", hint="اكتب رسالتك...")
     status_text = text("", 12, PALETTE["muted"])
     last_messages: list[dict] = []
 
     def render_messages(messages: list[dict]):
-        messages_list.controls.clear()
+        messages_column.controls.clear()
         if not messages:
-            messages_list.controls.append(
+            messages_column.controls.append(
                 empty_state(ft.Icons.SUPPORT_AGENT, "كيف يمكننا مساعدتك؟", "اكتب رسالتك وسيرد عليك فريق الدعم قريباً.")
             )
         else:
@@ -59,22 +60,26 @@ def support_view(app, show_back: bool = True) -> ft.Control:
                 is_user = not item.get("is_from_admin")
                 sender = "أنت" if is_user else (item.get("admin_name") or "فريق الدعم")
                 body = ft.Container(
-                    content=col(
+                    content=ft.Column(
                         [
-                            text(sender, 10, "#ffffff" if is_user else PALETTE["muted"]),
-                            text(item.get("message", ""), 13, "#ffffff" if is_user else PALETTE["ink"]),
+                            text(sender, 10, "#d8eef2" if is_user else PALETTE["muted"]),
+                            text(item.get("message", ""), 14, "#ffffff" if is_user else PALETTE["ink"]),
                         ],
                         spacing=2,
+                        tight=True,
                     ),
-                    bgcolor=PALETTE["brand"] if is_user else PALETTE["surface"],
-                    border=ft.border.all(1, PALETTE["brand"] if is_user else PALETTE["line"]),
+                    bgcolor=PALETTE["teal"] if is_user else "#ffffff",
+                    border=ft.border.all(1, PALETTE["teal"] if is_user else PALETTE["line"]),
                     border_radius=16,
-                    padding=ft.padding.symmetric(horizontal=12, vertical=8),
+                    padding=ft.padding.symmetric(horizontal=13, vertical=9),
                 )
-                messages_list.controls.append(
+                messages_column.controls.append(
                     ft.Row([body], alignment=ft.MainAxisAlignment.END if is_user else ft.MainAxisAlignment.START)
                 )
-        app.page.update()
+        try:
+            app.page.update()
+        except Exception:
+            pass
 
     def load(e=None):
         try:
@@ -84,7 +89,10 @@ def support_view(app, show_back: bool = True) -> ft.Control:
             status_text.value = f"{len(last_messages)} رسالة"
         except ApiError as exc:
             status_text.value = exc.message
-        app.page.update()
+        try:
+            app.page.update()
+        except Exception:
+            pass
 
     def send(e=None):
         message = (message_input.value or "").strip()
@@ -103,10 +111,10 @@ def support_view(app, show_back: bool = True) -> ft.Control:
         header_children.append(ft.IconButton(icon=ft.Icons.ARROW_FORWARD, icon_color="#ffffff", on_click=lambda e: app.back()))
     header_children.extend(
         [
-            ft.Container(content=ft.Text("🦅", size=22), width=46, height=46, bgcolor="#ffffff22", border_radius=14, alignment=ft.alignment.center),
-            col(
+            ft.Container(content=ft.Image(src_base64=FALCON_LOGO_B64, width=36, height=36, fit=ft.ImageFit.CONTAIN), width=46, height=46, bgcolor="#ffffff22", border_radius=14, alignment=ft.alignment.center),
+            ft.Column(
                 [
-                    text("الدعم الفني", 11, "#ffd2b8", weight=ft.FontWeight.W_700),
+                    text("الدعم الفني", 11, "#bfe3ea", weight=ft.FontWeight.W_700),
                     title("محادثة الدعم", 18),
                     text("فريق شاهين معك", 11, "#dbe8ee"),
                 ],
@@ -124,7 +132,7 @@ def support_view(app, show_back: bool = True) -> ft.Control:
     )
     header = ft.Container(
         content=ft.Row(header_children, vertical_alignment=ft.CrossAxisAlignment.CENTER, spacing=9),
-        gradient=ft.LinearGradient(colors=[PALETTE["ink"], "#1d4c5d", PALETTE["brand"]], begin=ft.alignment.top_right, end=ft.alignment.bottom_left),
+        gradient=ft.LinearGradient(colors=[PALETTE["ink"], "#1d4c5d", PALETTE["teal"]], begin=ft.alignment.top_right, end=ft.alignment.bottom_left),
         padding=ft.padding.symmetric(horizontal=12, vertical=12),
     )
     input_row = ft.Container(
@@ -134,7 +142,15 @@ def support_view(app, show_back: bool = True) -> ft.Control:
         padding=ft.padding.symmetric(horizontal=12, vertical=8),
     )
     load()
-    return col([header, ft.Container(content=messages_list, expand=True, bgcolor="#f7f9fb"), input_row], expand=True, spacing=0)
+    return ft.Column(
+        [
+            header,
+            ft.Container(content=messages_column, expand=True, bgcolor="#eaf1f4", padding=12),
+            input_row,
+        ],
+        expand=True,
+        spacing=0,
+    )
 
 
 def tracking_view(app, order_id: int) -> ft.Control:

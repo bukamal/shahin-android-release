@@ -9,9 +9,9 @@ from .logo_data import FALCON_LOGO_B64
 PALETTE = {
     "ink": "#142833",
     "muted": "#617684",
-    "brand": "#c9561c",
-    "brand_dark": "#9f3f12",
-    "brand_soft": "#fff1e8",
+    "brand": "#0f6f82",
+    "brand_dark": "#0b5563",
+    "brand_soft": "#e8f3f5",
     "teal": "#126b7d",
     "teal_soft": "#e8f3f5",
     "bg": "#f4f7f9",
@@ -19,11 +19,11 @@ PALETTE = {
     "soft": "#f6f8fa",
     "line": "#e1e8ee",
     "success": "#197a52",
-    "warning": "#9f3f12",
+    "warning": "#5e7381",
     "danger": "#b52d2d",
     "blue_soft": "#e8f2ff",
     "green_soft": "#e7f5ee",
-    "warning_soft": "#fff1e8",
+    "warning_soft": "#eef2f5",
     "danger_soft": "#fdecec",
 }
 
@@ -309,16 +309,16 @@ def hero_banner(heading_text: str, subtitle_text: str = "", eyebrow_text: str = 
     header_row = ft.Row(
         [
             ft.Container(
-                content=ft.Text(icon_text, size=27),
+                content=ft.Image(src_base64=FALCON_LOGO_B64, width=42, height=42, fit=ft.ImageFit.CONTAIN) if icon_text == "🦅" else ft.Text(icon_text, size=27),
                 width=60,
                 height=60,
-                bgcolor="#ffffff22",
+                bgcolor="#ffffff18",
                 border_radius=18,
                 alignment=ft.alignment.center,
             ),
             ft.Column(
                 [
-                    ft.Text(eyebrow_text, size=11, weight=ft.FontWeight.W_700, color="#ffd2b8"),
+                    ft.Text(eyebrow_text, size=11, weight=ft.FontWeight.W_700, color="#bfe3ea"),
                     ft.Text(heading_text, size=20, weight=ft.FontWeight.W_800, color="#ffffff"),
                     ft.Text(subtitle_text, size=12, color="#dbe8ee") if subtitle_text else ft.Container(),
                 ],
