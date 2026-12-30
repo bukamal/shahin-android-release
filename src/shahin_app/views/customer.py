@@ -6,6 +6,7 @@ import flet as ft
 
 from ..api import ApiError
 from ..theme import (
+    col,
     PALETTE, card, danger_button, empty_state, hero_banner, info_row, money, outline_button,
     primary_button, section_header, stat_tile, status_pill, text, text_field, title, top_bar,
 )
@@ -43,7 +44,7 @@ def customer_shell(app) -> ft.Control:
             ft.NavigationBarDestination(icon=TAB_ICONS[i], label=TAB_LABELS[i]) for i in range(len(TABS))
         ],
     )
-    return ft.Column([ft.Container(content=content, expand=True), nav], expand=True, spacing=0)
+    return col([ft.Container(content=content, expand=True), nav], expand=True, spacing=0)
 
 
 def cart_count(app) -> int:
@@ -70,7 +71,7 @@ def _shop_card(app, shop: dict) -> ft.Control:
                     border_radius=16,
                     alignment=ft.alignment.center,
                 ),
-                ft.Column(
+                col(
                     [
                         text(shop.get("shop_name") or "متجر", 15, weight=ft.FontWeight.W_800),
                         text(shop.get("address") or "", 12, PALETTE["muted"], max_lines=1),
@@ -98,7 +99,7 @@ def customer_home(app) -> ft.Control:
     city_dropdown = ft.Dropdown(label="المدينة", border_radius=14, filled=True, fill_color=PALETTE["soft"], text_size=13)
     category_row = ft.Row(spacing=7, scroll=ft.ScrollMode.AUTO)
     search_input = text_field("ابحث عن متجر", hint="اسم المتجر أو العنوان")
-    shops_column = ft.Column(spacing=10)
+    shops_column = col(spacing=10)
     count_text = text("", 12, PALETTE["muted"])
 
     def render_shops():
@@ -190,11 +191,11 @@ def customer_home(app) -> ft.Control:
         "🦅",
         chips=["متاجر قريبة", "أسعار واضحة", "توصيل سريع"],
     )
-    body = ft.Column(
+    body = col(
         [
             header,
             ft.Container(
-                content=ft.Column(
+                content=col(
                     [
                         hero,
                         city_dropdown,
@@ -212,12 +213,12 @@ def customer_home(app) -> ft.Control:
         expand=True,
         spacing=0,
     )
-    return ft.Column([ft.Container(content=ft.Column([body], expand=True, scroll=ft.ScrollMode.AUTO), expand=True)], expand=True)
+    return col([ft.Container(content=col([body], expand=True, scroll=ft.ScrollMode.AUTO), expand=True)], expand=True)
 
 
 def shop_menu_view(app, shop: dict) -> ft.Control:
     shop_id = int(shop["id"])
-    content_column = ft.Column(spacing=12)
+    content_column = col(spacing=12)
     content_column.controls.append(hero_banner(shop.get("shop_name") or shop.get("name") or "المتجر", "اختر منتجاتك وأضفها إلى السلة", "قائمة المتجر", "🏪", chips=["منتجات المتجر", "طلب سريع"]))
     cart_label = text("", 12, "#ffffff", weight=ft.FontWeight.W_700)
 
@@ -269,7 +270,7 @@ def shop_menu_view(app, shop: dict) -> ft.Control:
                                 border_radius=14,
                                 alignment=ft.alignment.center,
                             ),
-                            ft.Column(
+                            col(
                                 [
                                     text(product.get("name") or "", 14, weight=ft.FontWeight.W_800),
                                     text(money(product.get("price")), 13, PALETTE["brand"], weight=ft.FontWeight.W_800),
@@ -293,7 +294,7 @@ def shop_menu_view(app, shop: dict) -> ft.Control:
     bottom_bar = ft.Container(
         content=ft.Row(
             [
-                ft.Column([text(shop.get("shop_name") or "", 12, "#ffffff", weight=ft.FontWeight.W_800), cart_label], spacing=0, expand=True),
+                col([text(shop.get("shop_name") or "", 12, "#ffffff", weight=ft.FontWeight.W_800), cart_label], spacing=0, expand=True),
                 ft.FilledButton("عرض السلة", on_click=go_cart, bgcolor=PALETTE["brand"], color="#fff", height=42, style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=12))),
             ],
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -302,10 +303,10 @@ def shop_menu_view(app, shop: dict) -> ft.Control:
         bgcolor=PALETTE["ink"],
         padding=ft.padding.symmetric(horizontal=14, vertical=10),
     )
-    return ft.Column(
+    return col(
         [
             header,
-            ft.Container(content=ft.Column([content_column], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True),
+            ft.Container(content=col([content_column], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True),
             bottom_bar,
         ],
         expand=True,
@@ -314,12 +315,12 @@ def shop_menu_view(app, shop: dict) -> ft.Control:
 
 
 def customer_cart(app) -> ft.Control:
-    content = ft.Column(spacing=12)
+    content = col(spacing=12)
     address_input = text_field("العنوان التفصيلي", hint="الحي، الشارع، أقرب معلم")
     lat_input = text_field("خط العرض", keyboard_type=ft.KeyboardType.NUMBER)
     lng_input = text_field("خط الطول", keyboard_type=ft.KeyboardType.NUMBER)
     city_input = text_field("المدينة", hint="تحدد تلقائياً")
-    quote_box = ft.Column(spacing=4)
+    quote_box = col(spacing=4)
     status_text = text("", 12, PALETTE["muted"])
     quote_state = {"data": None, "seq": 0}
 
@@ -348,7 +349,7 @@ def customer_cart(app) -> ft.Control:
                 app.refresh()
             content.controls.append(
                 card(
-                    ft.Column(
+                    col(
                         [
                             ft.Row(
                                 [
@@ -376,7 +377,7 @@ def customer_cart(app) -> ft.Control:
         content.controls.append(address_input)
         content.controls.append(
             card(
-                ft.Column(
+                col(
                     [
                         text("موقع التسليم", 14, weight=ft.FontWeight.W_800),
                         text("يمكنك استخدام موقعك الحالي أو تحديد الإحداثيات من العنوان.", 12, PALETTE["muted"]),
@@ -395,7 +396,7 @@ def customer_cart(app) -> ft.Control:
                 )
             )
         )
-        content.controls.append(card(ft.Column([text("ملخص السعر", 14, weight=ft.FontWeight.W_800), quote_box], spacing=6)))
+        content.controls.append(card(col([text("ملخص السعر", 14, weight=ft.FontWeight.W_800), quote_box], spacing=6)))
         content.controls.append(primary_button("تأكيد الطلب", submit_order, ft.Icons.CHECK_CIRCLE, expand=True))
         refresh_quote()
         app.page.update()
@@ -505,7 +506,7 @@ def customer_cart(app) -> ft.Control:
 
     header = top_bar(app, "السلة", "راجع طلبك ثم أكد الطلب", show_back=False)
     render_items()
-    return ft.Column([header, ft.Container(content=ft.Column([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
+    return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
 
 
 def order_success_view(app, data: dict) -> ft.Control:
@@ -550,10 +551,10 @@ def order_success_view(app, data: dict) -> ft.Control:
             outline_button("نسخ رقم المحفظة", copy_wallet, ft.Icons.COPY, expand=True),
             text(payment.get("instructions") or "", 12, PALETTE["brand_dark"]),
         ]
-    body = ft.Column(
+    body = col(
         [
             hero_banner(f"تم إنشاء الطلب #{order_id}", f"المبلغ الإجمالي: {money(data.get('total'))}", "نجاح الطلب", "✅", chips=["بانتظار إثبات الدفع"]),
-            card(ft.Column([text("الدفع عبر شام كاش", 15, weight=ft.FontWeight.W_800), *payment_controls], spacing=8)) if payment_controls else card(text("يرجى إرسال إثبات الدفع إلى الإدارة.", 13, PALETTE["muted"])),
+            card(col([text("الدفع عبر شام كاش", 15, weight=ft.FontWeight.W_800), *payment_controls], spacing=8)) if payment_controls else card(text("يرجى إرسال إثبات الدفع إلى الإدارة.", 13, PALETTE["muted"])),
             primary_button("رفع صورة إيصال الدفع", choose_receipt, ft.Icons.UPLOAD_FILE, expand=True),
             upload_status,
             text("بعد رفع الإيصال ستراجع الإدارة الطلب ويصل إلى المتجر.", 12, PALETTE["muted"], text_align=ft.TextAlign.CENTER),
@@ -561,11 +562,11 @@ def order_success_view(app, data: dict) -> ft.Control:
         ],
         spacing=12,
     )
-    return ft.Column([top_bar(app, "تم إنشاء الطلب", f"طلب #{order_id}"), ft.Container(content=ft.Column([body], expand=True, scroll=ft.ScrollMode.AUTO), padding=16, expand=True)], expand=True, spacing=0)
+    return col([top_bar(app, "تم إنشاء الطلب", f"طلب #{order_id}"), ft.Container(content=col([body], expand=True, scroll=ft.ScrollMode.AUTO), padding=16, expand=True)], expand=True, spacing=0)
 
 
 def customer_orders(app) -> ft.Control:
-    content = ft.Column(spacing=11)
+    content = col(spacing=11)
 
     def open_tracking(order_id: int):
         app.push(lambda: tracking_view(app, order_id))
@@ -591,7 +592,7 @@ def customer_orders(app) -> ft.Control:
         dialog = ft.AlertDialog(
             modal=True,
             title=title(f"تقييم الطلب #{order_id}", 16),
-            content=ft.Column([shop_rating, rider_rating, comment], tight=True, spacing=10),
+            content=col([shop_rating, rider_rating, comment], tight=True, spacing=10),
             actions=[ft.TextButton("إلغاء", on_click=close), ft.FilledButton("إرسال", bgcolor=PALETTE["brand"], color="#fff", on_click=submit)],
         )
         app.show_dialog(dialog)
@@ -639,7 +640,7 @@ def customer_orders(app) -> ft.Control:
                 actions.append(outline_button("تقييم", lambda e, o=order: open_rate_dialog(o), ft.Icons.STAR, expand=True))
             content.controls.append(
                 card(
-                    ft.Column(
+                    col(
                         [
                             ft.Row([text(f"#{order.get('id')} — {order.get('shop_name')}", 14, weight=ft.FontWeight.W_800, expand=True), status_pill(status)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                             order_breakdown(order),
@@ -652,11 +653,11 @@ def customer_orders(app) -> ft.Control:
     except ApiError as exc:
         content.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل الطلبات", exc.message, action=primary_button("إعادة المحاولة", lambda e: app.refresh(), ft.Icons.REFRESH)))
     header = top_bar(app, "طلباتي", "تابع طلباتك وأعد طلبك المفضل", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: app.refresh())])
-    return ft.Column([header, ft.Container(content=ft.Column([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
+    return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
 
 
 def customer_profile(app) -> ft.Control:
-    content = ft.Column(spacing=12)
+    content = col(spacing=12)
     name_field = text_field("الاسم")
     phone_field = text_field("رقم الهاتف", keyboard_type=ft.KeyboardType.PHONE)
 
@@ -691,7 +692,7 @@ def customer_profile(app) -> ft.Control:
                     ],
                     spacing=10,
                 ),
-                card(ft.Column([text("المعلومات الشخصية", 15, weight=ft.FontWeight.W_800), name_field, phone_field, primary_button("حفظ التغييرات", save, ft.Icons.SAVE, expand=True)], spacing=10)),
+                card(col([text("المعلومات الشخصية", 15, weight=ft.FontWeight.W_800), name_field, phone_field, primary_button("حفظ التغييرات", save, ft.Icons.SAVE, expand=True)], spacing=10)),
                 update_entry(app),
                 outline_button("تسجيل الخروج", lambda e: app.confirm("تسجيل الخروج؟", "سيتم الخروج من حسابك على هذا الجهاز.", app.logout), ft.Icons.LOGOUT, expand=True),
             ]
@@ -699,4 +700,4 @@ def customer_profile(app) -> ft.Control:
     except ApiError as exc:
         content.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل الحساب", exc.message))
     header = top_bar(app, "حسابي", "بياناتك الشخصية ونشاطك", show_back=False)
-    return ft.Column([header, ft.Container(content=ft.Column([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
+    return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)

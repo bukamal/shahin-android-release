@@ -5,7 +5,7 @@ import asyncio
 import flet as ft
 
 from .. import updater
-from ..theme import PALETTE, card, eyebrow, outline_button, primary_button, text, title, top_bar
+from ..theme import PALETTE, card, eyebrow, outline_button, primary_button, text, title, top_bar, col
 from ..version import APP_VERSION, BUILD_NUMBER
 
 
@@ -24,7 +24,7 @@ def update_entry(app) -> ft.Control:
                     border_radius=14,
                     alignment=ft.alignment.center,
                 ),
-                ft.Column(
+                col(
                     [
                         text("تحديث التطبيق", 14, weight=ft.FontWeight.W_800),
                         text(f"الإصدار الحالي {APP_VERSION} • بناء {BUILD_NUMBER}", 11, PALETTE["muted"]),
@@ -61,7 +61,7 @@ def update_view(app) -> ft.Control:
     check_btn = outline_button("إعادة فحص التحديثات", None, ft.Icons.REFRESH, expand=True)
     install_btn = primary_button("تنزيل وتثبيت التحديث", None, ft.Icons.DOWNLOAD, expand=True)
     install_btn.visible = False
-    notes_box = card(ft.Column([text("ملاحظات الإصدار", 14, weight=ft.FontWeight.W_800), notes_text], spacing=6))
+    notes_box = card(col([text("ملاحظات الإصدار", 14, weight=ft.FontWeight.W_800), notes_text], spacing=6))
     notes_box.visible = False
     status_icon = ft.Container(
         content=ft.Icon(ft.Icons.SYSTEM_UPDATE, color=PALETTE["brand"], size=25),
@@ -208,7 +208,7 @@ def update_view(app) -> ft.Control:
     install_btn.on_click = lambda e: app.page.run_task(do_install)
 
     hero = ft.Container(
-        content=ft.Column(
+        content=col(
             [
                 ft.Row(
                     [
@@ -220,7 +220,7 @@ def update_view(app) -> ft.Control:
                             border_radius=19,
                             alignment=ft.alignment.center,
                         ),
-                        ft.Column(
+                        col(
                             [
                                 eyebrow("مركز التحديثات"),
                                 title("تحديث تطبيق شاهين", 21),
@@ -265,12 +265,12 @@ def update_view(app) -> ft.Control:
     )
 
     status_card = card(
-        ft.Column(
+        col(
             [
                 ft.Row(
                     [
                         status_icon,
-                        ft.Column([status_badge, status_text, detail_text], spacing=5, expand=True),
+                        col([status_badge, status_text, detail_text], spacing=5, expand=True),
                     ],
                     vertical_alignment=ft.CrossAxisAlignment.START,
                     spacing=12,
@@ -286,7 +286,7 @@ def update_view(app) -> ft.Control:
     )
 
     security_card = card(
-        ft.Column(
+        col(
             [
                 text("لماذا التحديث آمن؟", 15, weight=ft.FontWeight.W_800),
                 ft.Row(
@@ -316,12 +316,12 @@ def update_view(app) -> ft.Control:
         padding=18,
     )
 
-    content = ft.Column([hero, status_card, notes_box, security_card], spacing=13)
+    content = col([hero, status_card, notes_box, security_card], spacing=13)
     app.page.run_task(do_check)
-    return ft.Column(
+    return col(
         [
             top_bar(app, "تحديث التطبيق", f"الإصدار الحالي {APP_VERSION} • بناء {BUILD_NUMBER}"),
-            ft.Container(content=ft.Column([content], scroll=ft.ScrollMode.AUTO), padding=14, expand=True),
+            ft.Container(content=col([content], scroll=ft.ScrollMode.AUTO), padding=14, expand=True),
         ],
         expand=True,
         spacing=0,

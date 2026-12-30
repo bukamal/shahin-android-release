@@ -4,6 +4,7 @@ import flet as ft
 
 from ..api import ApiError
 from ..theme import (
+    col,
     PALETTE, card, empty_state, hero_banner, info_row, money, outline_button,
     primary_button, soft_box, status_label, text, text_field, title, top_bar,
 )
@@ -28,7 +29,7 @@ def items_summary(order: dict) -> str:
 
 def order_breakdown(order: dict) -> ft.Control:
     return soft_box(
-        ft.Column(
+        col(
             [
                 text(items_summary(order), 13),
                 ft.Divider(height=8, color=PALETTE["line"]),
@@ -58,7 +59,7 @@ def support_view(app, show_back: bool = True) -> ft.Control:
                 is_user = not item.get("is_from_admin")
                 sender = "أنت" if is_user else (item.get("admin_name") or "فريق الدعم")
                 body = ft.Container(
-                    content=ft.Column(
+                    content=col(
                         [
                             text(sender, 10, "#ffffff" if is_user else PALETTE["muted"]),
                             text(item.get("message", ""), 13, "#ffffff" if is_user else PALETTE["ink"]),
@@ -103,7 +104,7 @@ def support_view(app, show_back: bool = True) -> ft.Control:
     header_children.extend(
         [
             ft.Container(content=ft.Text("🦅", size=22), width=46, height=46, bgcolor="#ffffff22", border_radius=14, alignment=ft.alignment.center),
-            ft.Column(
+            col(
                 [
                     text("الدعم الفني", 11, "#ffd2b8", weight=ft.FontWeight.W_700),
                     title("محادثة الدعم", 18),
@@ -133,11 +134,11 @@ def support_view(app, show_back: bool = True) -> ft.Control:
         padding=ft.padding.symmetric(horizontal=12, vertical=8),
     )
     load()
-    return ft.Column([header, ft.Container(content=messages_list, expand=True, bgcolor="#f7f9fb"), input_row], expand=True, spacing=0)
+    return col([header, ft.Container(content=messages_list, expand=True, bgcolor="#f7f9fb"), input_row], expand=True, spacing=0)
 
 
 def tracking_view(app, order_id: int) -> ft.Control:
-    content = ft.Column(spacing=10)
+    content = col(spacing=10)
     code_field: dict[str, ft.TextField | None] = {"input": None}
     error_text = text("", 12, PALETTE["danger"])
 
@@ -184,12 +185,12 @@ def tracking_view(app, order_id: int) -> ft.Control:
                 )
             content.controls.append(ft.Row(step_controls, spacing=5))
             if order:
-                content.controls.append(card(ft.Column([text("تفاصيل الطلب", 14, weight=ft.FontWeight.W_800), order_breakdown(order)], spacing=8)))
+                content.controls.append(card(col([text("تفاصيل الطلب", 14, weight=ft.FontWeight.W_800), order_breakdown(order)], spacing=8)))
             if status == "delivering":
                 rider_name = status_data.get("rider_name") or "غير معروف"
                 rider_phone = status_data.get("rider_phone") or ""
                 rider_box = card(
-                    ft.Column(
+                    col(
                         [
                             text("السائق", 13, PALETTE["muted"]),
                             text(rider_name, 15, weight=ft.FontWeight.W_800),
@@ -211,7 +212,7 @@ def tracking_view(app, order_id: int) -> ft.Control:
                 else:
                     code_input = text_field("كود التأكيد", hint="4 أرقام", keyboard_type=ft.KeyboardType.NUMBER, max_length=4)
                     code_field["input"] = code_input
-                    content.controls.append(card(ft.Column([text("أدخل كود التأكيد الذي يعطيك إياه السائق", 13, PALETTE["muted"]), code_input, error_text, primary_button("تحقق من الكود", verify_code, ft.Icons.CHECK_CIRCLE, expand=True)], spacing=8)))
+                    content.controls.append(card(col([text("أدخل كود التأكيد الذي يعطيك إياه السائق", 13, PALETTE["muted"]), code_input, error_text, primary_button("تحقق من الكود", verify_code, ft.Icons.CHECK_CIRCLE, expand=True)], spacing=8)))
             content.controls.append(outline_button("تحديث حالة الطلب", load, ft.Icons.REFRESH, expand=True))
         except ApiError as exc:
             content.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل الطلب", exc.message, action=primary_button("إعادة المحاولة", load, ft.Icons.REFRESH)))
@@ -219,4 +220,4 @@ def tracking_view(app, order_id: int) -> ft.Control:
 
     load()
     header = top_bar(app, "تتبع الطلب", f"طلب #{order_id}", actions=[ft.IconButton(icon=ft.Icons.REFRESH, on_click=load, icon_color=PALETTE["brand"])])
-    return ft.Column([header, ft.Container(content=ft.Column([content], scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
+    return col([header, ft.Container(content=col([content], scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)

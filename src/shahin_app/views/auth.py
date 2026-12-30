@@ -6,7 +6,7 @@ import flet as ft
 
 from ..api import ApiError
 from ..config import LOGIN_POLL_ATTEMPTS, LOGIN_POLL_INTERVAL
-from ..theme import PALETTE, card, empty_state, hero_banner, outline_button, primary_button, text, title
+from ..theme import PALETTE, card, empty_state, hero_banner, outline_button, primary_button, text, title, col
 from ..version import APP_VERSION, BUILD_NUMBER
 from .update_view import update_entry
 
@@ -135,7 +135,7 @@ def login_view(app) -> ft.Control:
     app.page.on_app_lifecycle_state_change = on_lifecycle
 
     login_card = card(
-        ft.Column(
+        col(
             [
                 title("تسجيل الدخول عبر Telegram", 18),
                 text(
@@ -162,10 +162,10 @@ def login_view(app) -> ft.Control:
         "🦅",
         chips=[f"الإصدار {APP_VERSION}", f"بناء {BUILD_NUMBER}", "Android"],
     )
-    return ft.Column(
+    return col(
         [
             ft.Container(
-                content=ft.Column(
+                content=col(
                     [
                         hero,
                         login_card,
@@ -196,14 +196,14 @@ def pending_view(app) -> ft.Control:
         except Exception as exc:
             app.toast(str(exc), error=True)
 
-    return ft.Column(
+    return col(
         [
             ft.Container(
-                content=ft.Column(
+                content=col(
                     [
                         hero_banner(role_label + " قيد المراجعة", "سيتم إشعارك عبر Telegram فور اعتماد الحساب.", "حالة الحساب", "⏳", chips=[f"الإصدار {APP_VERSION}"]),
                         card(
-                            ft.Column(
+                            col(
                                 [
                                     empty_state(ft.Icons.HOURGLASS_BOTTOM, role_label + " قيد المراجعة", "تم استلام بياناتك وسيراجعها فريق الإدارة قريباً.", action=primary_button("تحديث الحالة", refresh, ft.Icons.REFRESH, expand=True)),
                                     outline_button("تسجيل الخروج", lambda e: app.logout(), ft.Icons.LOGOUT, expand=True),

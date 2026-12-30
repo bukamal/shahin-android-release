@@ -17,11 +17,11 @@ PALETTE = {
     "soft": "#f6f8fa",
     "line": "#e1e8ee",
     "success": "#197a52",
-    "warning": "#a4600a",
+    "warning": "#9f3f12",
     "danger": "#b52d2d",
     "blue_soft": "#e8f2ff",
     "green_soft": "#e7f5ee",
-    "warning_soft": "#fff4df",
+    "warning_soft": "#fff1e8",
     "danger_soft": "#fdecec",
 }
 
@@ -81,6 +81,11 @@ def text(value: str, size: int = 14, color: str | None = None, weight: ft.FontWe
 
 def title(value: str, size: int = 20) -> ft.Text:
     return ft.Text(value, size=size, weight=ft.FontWeight.W_800, color=PALETTE["ink"])
+
+
+def col(controls: list[ft.Control] | None = None, **kwargs) -> ft.Column:
+    kwargs.setdefault("horizontal_alignment", ft.CrossAxisAlignment.STRETCH)
+    return ft.Column(controls if controls is not None else [], **kwargs)
 
 
 def eyebrow(value: str) -> ft.Text:

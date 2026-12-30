@@ -4,6 +4,7 @@ import flet as ft
 
 from ..api import ApiError
 from ..theme import (
+    col,
     PALETTE, card, danger_button, empty_state, hero_banner, info_row, money, outline_button,
     primary_button, section_header, soft_box, stat_tile, status_pill, text, top_bar,
 )
@@ -44,7 +45,7 @@ def rider_shell(app) -> ft.Control:
         on_change=on_tab_change,
         destinations=[ft.NavigationBarDestination(icon=RIDER_ICONS[i], label=RIDER_LABELS[i]) for i in range(len(RIDER_TABS))],
     )
-    return ft.Column([ft.Container(content=content, expand=True), nav], expand=True, spacing=0)
+    return col([ft.Container(content=content, expand=True), nav], expand=True, spacing=0)
 
 
 def _rider_net(order: dict) -> float:
@@ -76,7 +77,7 @@ def _send_location(app, status_text: ft.Text):
 
 
 def rider_available(app) -> ft.Control:
-    content = ft.Column(spacing=11)
+    content = col(spacing=11)
     try:
         stats = app.api.rider_stats() or {}
         app.api.rider_online(True)
@@ -111,7 +112,7 @@ def rider_available(app) -> ft.Control:
                 app.confirm("رفض الطلب؟", "لن يظهر هذا الطلب لك مجدداً.", lambda: (_reject_order(app, oid), app.refresh()))
             content.controls.append(
                 card(
-                    ft.Column(
+                    col(
                         [
                             ft.Row([text(f"#{order_id} — {order.get('shop_name')}", 14, weight=ft.FontWeight.W_800, expand=True), text(money(net), 14, PALETTE["brand"], weight=ft.FontWeight.W_800)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                             text(order.get("shop_address") or "", 12, PALETTE["muted"]),
@@ -128,7 +129,7 @@ def rider_available(app) -> ft.Control:
     except ApiError as exc:
         content.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل الطلبات", exc.message))
     header = top_bar(app, "لوحة السائق", "الطلبات المتاحة", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: app.refresh())])
-    return ft.Column([header, ft.Container(content=ft.Column([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
+    return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
 
 
 def _reject_order(app, order_id: int):
@@ -139,7 +140,7 @@ def _reject_order(app, order_id: int):
 
 
 def rider_active(app) -> ft.Control:
-    content = ft.Column(spacing=11)
+    content = col(spacing=11)
     status_text = text("", 12, PALETTE["muted"])
     try:
         order = app.api.rider_active()
@@ -153,7 +154,7 @@ def rider_active(app) -> ft.Control:
             content.controls.append(hero_banner(f"#{order_id} — {order.get('shop_name')}", order.get("address") or "الطلب قيد التوصيل", "الطلب النشط", "🛵", chips=["قيد التوصيل"]))
             content.controls.append(
                 card(
-                    ft.Column(
+                    col(
                         [
                             ft.Row([text(f"#{order_id} — {order.get('shop_name')}", 15, weight=ft.FontWeight.W_800, expand=True), status_pill("delivering")], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                             info_row("أجرة التوصيل", money(order.get("delivery_fee"))),
@@ -175,7 +176,7 @@ def rider_active(app) -> ft.Control:
             )
             content.controls.append(
                 soft_box(
-                    ft.Column(
+                    col(
                         [
                             text("كود التأكيد للعميل", 12, PALETTE["brand_dark"], weight=ft.FontWeight.W_700),
                             text(order.get("confirmation_code") or "----", 26, PALETTE["brand_dark"], weight=ft.FontWeight.W_800, text_align=ft.TextAlign.CENTER),
@@ -223,7 +224,7 @@ def rider_active(app) -> ft.Control:
     except ApiError as exc:
         content.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل الطلب النشط", exc.message))
     header = top_bar(app, "الطلب النشط", "تفاصيل التوصيل الحالية", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: app.refresh())])
-    return ft.Column([header, ft.Container(content=ft.Column([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
+    return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
 
 
 def _cancel_rider_order(app, order_id: int):
@@ -234,7 +235,7 @@ def _cancel_rider_order(app, order_id: int):
 
 
 def rider_history(app) -> ft.Control:
-    content = ft.Column(spacing=10)
+    content = col(spacing=10)
     try:
         orders = app.api.rider_history() or []
         content.controls.append(hero_banner("سجل التوصيلات", "آخر الطلبات المكتملة وأرباحها", "السجل", "📋", chips=[f"{len(orders)} طلب"]))
@@ -243,7 +244,7 @@ def rider_history(app) -> ft.Control:
         for order in orders:
             content.controls.append(
                 card(
-                    ft.Column(
+                    col(
                         [
                             ft.Row([text(f"#{order.get('id')} — {order.get('shop_name')}", 14, weight=ft.FontWeight.W_800, expand=True), text(money(order.get("rider_fee")), 14, PALETTE["brand"], weight=ft.FontWeight.W_800)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                             text(str(order.get("created_at") or "")[:10], 12, PALETTE["muted"]),
@@ -255,11 +256,11 @@ def rider_history(app) -> ft.Control:
     except ApiError as exc:
         content.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل السجل", exc.message))
     header = top_bar(app, "سجل التوصيلات", "آخر الطلبات المكتملة", show_back=False)
-    return ft.Column([header, ft.Container(content=ft.Column([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
+    return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
 
 
 def rider_account(app) -> ft.Control:
-    content = ft.Column(spacing=11)
+    content = col(spacing=11)
     state = {"online": True}
     try:
         stats = app.api.rider_stats() or {}
@@ -275,7 +276,7 @@ def rider_account(app) -> ft.Control:
     content.controls.extend(
         [
             hero_banner(app.user.get("name") or "سائق شاهين", app.user.get("phone") or "لا يوجد رقم هاتف", "حسابي", (app.user.get("name") or "س")[:1], chips=["سائق معتمد"]),
-            card(ft.Column([text("حالة استقبال الطلبات", 14, weight=ft.FontWeight.W_800), ft.Switch(label="متصل لاستقبال الطلبات", value=True, active_color=PALETTE["brand"], on_change=toggle_online)], spacing=8)),
+            card(col([text("حالة استقبال الطلبات", 14, weight=ft.FontWeight.W_800), ft.Switch(label="متصل لاستقبال الطلبات", value=True, active_color=PALETTE["brand"], on_change=toggle_online)], spacing=8)),
             ft.Row(
                 [
                     stat_tile("طلبات اليوم", str(stats.get("today_orders") or 0), ft.Icons.LIST_ALT),
@@ -289,4 +290,4 @@ def rider_account(app) -> ft.Control:
         ]
     )
     header = top_bar(app, "حسابي", "حالة الاتصال والدعم", show_back=False)
-    return ft.Column([header, ft.Container(content=ft.Column([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
+    return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)

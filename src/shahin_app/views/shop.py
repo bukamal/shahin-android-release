@@ -4,6 +4,7 @@ import flet as ft
 
 from ..api import ApiError
 from ..theme import (
+    col,
     PALETTE, card, danger_button, empty_state, hero_banner, info_row, money, outline_button,
     primary_button, section_header, stat_tile, status_pill, text, text_field, title, top_bar,
 )
@@ -39,7 +40,7 @@ def shop_shell(app) -> ft.Control:
         on_change=on_tab_change,
         destinations=[ft.NavigationBarDestination(icon=SHOP_ICONS[i], label=SHOP_LABELS[i]) for i in range(len(SHOP_TABS))],
     )
-    return ft.Column([ft.Container(content=content, expand=True), nav], expand=True, spacing=0)
+    return col([ft.Container(content=content, expand=True), nav], expand=True, spacing=0)
 
 
 def _shop_net_preview(order: dict) -> float:
@@ -49,7 +50,7 @@ def _shop_net_preview(order: dict) -> float:
 
 
 def shop_overview(app) -> ft.Control:
-    content = ft.Column(spacing=11)
+    content = col(spacing=11)
     try:
         stats = app.api.shop_stats() or {}
         profile = app.api.shop_profile() or {}
@@ -72,7 +73,7 @@ def shop_overview(app) -> ft.Control:
                     card(
                         ft.Row(
                             [
-                                ft.Column([text(f"#{order.get('id')} — {order.get('customer_name') or 'عميل'}", 13, weight=ft.FontWeight.W_800), text(money(order.get("total_price")), 12, PALETTE["muted"])], spacing=2, expand=True),
+                                col([text(f"#{order.get('id')} — {order.get('customer_name') or 'عميل'}", 13, weight=ft.FontWeight.W_800), text(money(order.get("total_price")), 12, PALETTE["muted"])], spacing=2, expand=True),
                                 status_pill(order.get("status")),
                             ],
                             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
@@ -85,12 +86,12 @@ def shop_overview(app) -> ft.Control:
     except ApiError as exc:
         content.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل البيانات", exc.message))
     header = top_bar(app, "لوحة المتجر", "نظرة عامة", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: app.refresh())])
-    return ft.Column([header, ft.Container(content=ft.Column([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
+    return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
 
 
 def shop_orders(app) -> ft.Control:
-    content = ft.Column(spacing=10)
-    orders_container = ft.Column(spacing=10)
+    content = col(spacing=10)
+    orders_container = col(spacing=10)
     archived_state = {"value": False}
 
     def change_status(order_id: int, status: str):
@@ -123,7 +124,7 @@ def shop_orders(app) -> ft.Control:
         dialog = ft.AlertDialog(
             modal=True,
             title=title("تأكيد استلام السائق", 16),
-            content=ft.Column([text("أدخل كود الاستلام الذي أرسله لك بوت شاهين.", 12, PALETTE["muted"]), code_input, error_text], tight=True, spacing=8),
+            content=col([text("أدخل كود الاستلام الذي أرسله لك بوت شاهين.", 12, PALETTE["muted"]), code_input, error_text], tight=True, spacing=8),
             actions=[ft.TextButton("إلغاء", on_click=close), ft.FilledButton("تأكيد", bgcolor=PALETTE["brand"], color="#fff", on_click=submit)],
         )
         app.show_dialog(dialog)
@@ -158,7 +159,7 @@ def shop_orders(app) -> ft.Control:
                 contact_buttons.append(outline_button("اتصال بالسائق", lambda e, p=rider_phone: app.page.launch_url(f"tel:{p}"), ft.Icons.PHONE, expand=True))
             orders_container.controls.append(
                 card(
-                    ft.Column(
+                    col(
                         [
                             ft.Row([text(f"#{order_id} — {order.get('customer_name') or 'عميل'}", 14, weight=ft.FontWeight.W_800, expand=True), status_pill(status)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                             order_breakdown(order),
@@ -189,11 +190,11 @@ def shop_orders(app) -> ft.Control:
     content.controls.append(orders_container)
     render_orders()
     header = top_bar(app, "الطلبات", "إدارة طلبات المتجر", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: render_orders())])
-    return ft.Column([header, ft.Container(content=ft.Column([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
+    return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
 
 
 def shop_products(app) -> ft.Control:
-    content = ft.Column(spacing=10)
+    content = col(spacing=10)
     categories_state = {"items": []}
 
     def open_product_dialog(product: dict | None = None):
@@ -244,7 +245,7 @@ def shop_products(app) -> ft.Control:
         dialog = ft.AlertDialog(
             modal=True,
             title=title("تعديل المنتج" if product else "إضافة منتج", 16),
-            content=ft.Column([name_input, price_input, category_dropdown, image_input, error_text], tight=True, spacing=8, scroll=ft.ScrollMode.AUTO),
+            content=col([name_input, price_input, category_dropdown, image_input, error_text], tight=True, spacing=8, scroll=ft.ScrollMode.AUTO),
             actions=[ft.TextButton("إلغاء", on_click=close), ft.FilledButton("حفظ", bgcolor=PALETTE["brand"], color="#fff", on_click=submit)],
         )
         app.show_dialog(dialog)
@@ -262,7 +263,7 @@ def shop_products(app) -> ft.Control:
         for product in products:
             content.controls.append(
                 card(
-                    ft.Column(
+                    col(
                         [
                             ft.Row([text(product.get("name") or "", 14, weight=ft.FontWeight.W_800, expand=True), text(money(product.get("price")), 13, PALETTE["brand"], weight=ft.FontWeight.W_800)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                             ft.Row(
@@ -280,7 +281,7 @@ def shop_products(app) -> ft.Control:
     except ApiError as exc:
         content.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل المنتجات", exc.message))
     header = top_bar(app, "المنتجات", "كتالوج المتجر", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: app.refresh())])
-    return ft.Column([header, ft.Container(content=ft.Column([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
+    return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
 
 
 def _delete_product(app, product_id: int):
@@ -293,7 +294,7 @@ def _delete_product(app, product_id: int):
 
 
 def shop_categories(app) -> ft.Control:
-    content = ft.Column(spacing=10)
+    content = col(spacing=10)
 
     def open_category_dialog(category: dict | None = None):
         name_input = text_field("اسم التصنيف", value=(category or {}).get("name") or "")
@@ -325,7 +326,7 @@ def shop_categories(app) -> ft.Control:
         dialog = ft.AlertDialog(
             modal=True,
             title=title("تعديل التصنيف" if category else "إضافة تصنيف", 16),
-            content=ft.Column([name_input, order_input, error_text], tight=True, spacing=8),
+            content=col([name_input, order_input, error_text], tight=True, spacing=8),
             actions=[ft.TextButton("إلغاء", on_click=close), ft.FilledButton("حفظ", bgcolor=PALETTE["brand"], color="#fff", on_click=submit)],
         )
         app.show_dialog(dialog)
@@ -349,7 +350,7 @@ def shop_categories(app) -> ft.Control:
         for category in categories:
             content.controls.append(
                 card(
-                    ft.Column(
+                    col(
                         [
                             text(category.get("name") or "", 14, weight=ft.FontWeight.W_800),
                             text(f"ترتيب العرض: {category.get('display_order') or 0}", 12, PALETTE["muted"]),
@@ -368,11 +369,11 @@ def shop_categories(app) -> ft.Control:
     except ApiError as exc:
         content.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل التصنيفات", exc.message))
     header = top_bar(app, "التصنيفات", "تنظيم المنتجات", show_back=False, actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: app.refresh())])
-    return ft.Column([header, ft.Container(content=ft.Column([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
+    return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
 
 
 def shop_settings(app) -> ft.Control:
-    content = ft.Column(spacing=11)
+    content = col(spacing=11)
     status_text = text("", 12, PALETTE["muted"])
     try:
         profile = app.api.shop_profile() or {}
@@ -402,8 +403,8 @@ def shop_settings(app) -> ft.Control:
         content.controls.extend(
             [
                 hero_banner(profile.get("shop_name") or "متجري", "مفتوح للطلبات" if is_open else "مغلق مؤقتاً", "إعدادات المتجر", "⚙️", chips=["بيانات المتجر", "الموقع"]),
-                card(ft.Column([text("بيانات المتجر", 15, weight=ft.FontWeight.W_800), info_row("اسم المتجر", profile.get("shop_name") or "—"), info_row("الهاتف", profile.get("phone") or "غير محدد"), info_row("العنوان", profile.get("address") or "غير محدد"), info_row("الحالة", "مفتوح" if is_open else "مغلق")], spacing=7)),
-                card(ft.Column([text("موقع المتجر", 15, weight=ft.FontWeight.W_800), text("✅ الموقع محدد" if has_location else "❌ الموقع غير محدد", 12, PALETTE["success"] if has_location else PALETTE["warning"]), outline_button("تحديث موقع المتجر", update_location, ft.Icons.MY_LOCATION, expand=True), status_text], spacing=7)),
+                card(col([text("بيانات المتجر", 15, weight=ft.FontWeight.W_800), info_row("اسم المتجر", profile.get("shop_name") or "—"), info_row("الهاتف", profile.get("phone") or "غير محدد"), info_row("العنوان", profile.get("address") or "غير محدد"), info_row("الحالة", "مفتوح" if is_open else "مغلق")], spacing=7)),
+                card(col([text("موقع المتجر", 15, weight=ft.FontWeight.W_800), text("✅ الموقع محدد" if has_location else "❌ الموقع غير محدد", 12, PALETTE["success"] if has_location else PALETTE["warning"]), outline_button("تحديث موقع المتجر", update_location, ft.Icons.MY_LOCATION, expand=True), status_text], spacing=7)),
                 outline_button("إغلاق المتجر مؤقتاً" if is_open else "فتح المتجر للطلبات", toggle_open, ft.Icons.POWER_SETTINGS_NEW if hasattr(ft.Icons, "POWER_SETTINGS_NEW") else ft.Icons.PLAY_ARROW, expand=True),
                 outline_button("الدعم الفني", lambda e: app.push(lambda: support_view(app)), ft.Icons.SUPPORT_AGENT, expand=True),
                 update_entry(app),
@@ -413,4 +414,4 @@ def shop_settings(app) -> ft.Control:
     except ApiError as exc:
         content.controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل الإعدادات", exc.message))
     header = top_bar(app, "إعدادات المتجر", "بيانات ومكان المتجر", show_back=False)
-    return ft.Column([header, ft.Container(content=ft.Column([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
+    return col([header, ft.Container(content=col([content], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)

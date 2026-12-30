@@ -7,6 +7,7 @@ import flet as ft
 from ..api import ApiError
 from .update_view import update_entry
 from ..theme import (
+    col,
     PALETTE, card, danger_button, empty_state, hero_banner, info_row, money, outline_button,
     primary_button, section_header, soft_box, stat_tile, status_pill, text, text_field, title, top_bar,
 )
@@ -88,7 +89,7 @@ def admin_shell(app) -> ft.Control:
         actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=lambda e: app.refresh())],
     )
     meta_title, meta_subtitle, meta_icon = ADMIN_META.get(app.admin_section, ADMIN_META["dashboard"])
-    body = ft.Column(
+    body = col(
         [
             hero_banner(meta_title, meta_subtitle, "لوحة الإدارة", meta_icon, chips=[labels.get(app.admin_section, "مركز التحكم")]),
             selector,
@@ -96,7 +97,7 @@ def admin_shell(app) -> ft.Control:
         ],
         spacing=11,
     )
-    return ft.Column([header, ft.Container(content=ft.Column([body], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
+    return col([header, ft.Container(content=col([body], expand=True, scroll=ft.ScrollMode.AUTO), padding=14, expand=True)], expand=True, spacing=0)
 
 
 def admin_dashboard(app) -> list[ft.Control]:
@@ -130,7 +131,7 @@ def admin_dashboard(app) -> list[ft.Control]:
             controls.append(soft_box(ft.Row([ft.Icon(ft.Icons.RECEIPT_LONG, color=PALETTE["brand"]), text(f"{len(pending_orders)} طلب دفع بانتظار المراجعة", 13, PALETTE["brand_dark"], weight=ft.FontWeight.W_700, expand=True), outline_button("فتح", lambda e: set_section(app, "pending_orders"), ft.Icons.CHEVRON_LEFT if hasattr(ft.Icons, "CHEVRON_LEFT") else None)], vertical_alignment=ft.CrossAxisAlignment.CENTER), PALETTE["brand_soft"]))
         controls.append(
             card(
-                ft.Column(
+                col(
                     [
                         text("إجراءات سريعة", 15, weight=ft.FontWeight.W_800),
                         ft.Row(
@@ -207,7 +208,7 @@ def admin_pending_orders(app) -> list[ft.Control]:
                 app.confirm("رفض الطلب؟", "سيتم إلغاء الطلب وإشعار الزبون.", do)
             controls.append(
                 card(
-                    ft.Column(
+                    col(
                         [
                             ft.Row([text(f"#{order_id} — {order.get('customer_name') or ''}", 14, weight=ft.FontWeight.W_800, expand=True), status_pill("pending")], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                             info_row("المتجر", order.get("shop_name") or ""),
@@ -250,7 +251,7 @@ def admin_approvals(app) -> list[ft.Control]:
                 app.confirm("رفض طلب التسجيل؟", "سيتم حذف طلب التسجيل نهائياً.", lambda: (_reject_user(app, uid)))
             controls.append(
                 card(
-                    ft.Column(
+                    col(
                         [
                             text(f"{user.get('name') or 'مستخدم'} ({role_label})", 14, weight=ft.FontWeight.W_800),
                             text(user.get("phone") or "", 12, PALETTE["muted"]),
@@ -301,7 +302,7 @@ def admin_shops(app) -> list[ft.Control]:
                 app.confirm("حذف المتجر؟", "لا يمكن حذف متجر له سجل طلبات.", lambda: (_delete_shop(app, sid)))
             controls.append(
                 card(
-                    ft.Column(
+                    col(
                         [
                             ft.Row([text(shop.get("shop_name") or "", 14, weight=ft.FontWeight.W_800, expand=True), status_pill("completed" if approved else "pending")], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                             text(f"{shop.get('owner_name') or ''} • {shop.get('owner_phone') or ''}", 12, PALETTE["muted"]),
@@ -353,7 +354,7 @@ def admin_riders(app) -> list[ft.Control]:
                 app.confirm("حذف السائق؟", "لا يمكن حذف سائق له سجل طلبات.", lambda: (_delete_rider(app, uid)))
             controls.append(
                 card(
-                    ft.Column(
+                    col(
                         [
                             ft.Row([text(rider.get("name") or "سائق", 14, weight=ft.FontWeight.W_800, expand=True), status_pill("completed" if approved else "pending")], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                             text(f"{rider.get('phone') or ''} • {rider.get('vehicle_type') or ''} {rider.get('vehicle_number') or ''}", 12, PALETTE["muted"]),
@@ -384,7 +385,7 @@ def admin_finance(app) -> list[ft.Control]:
         payouts = app.api.get("/api/admin/payouts", params={"status": "pending"}) or []
         controls.append(
             card(
-                ft.Column(
+                col(
                     [
                         text("ملخص الأرباح والمدفوعات", 15, weight=ft.FontWeight.W_800),
                         info_row("إجمالي إيراد المنصة", money(data.get("total_platform_fees")), bold=True),
@@ -416,7 +417,7 @@ def admin_finance(app) -> list[ft.Control]:
                 app.confirm("تأكيد الصرف؟", "لا يمكن التراجع عن هذه العملية.", do)
             controls.append(
                 card(
-                    ft.Column(
+                    col(
                         [
                             ft.Row([text(f"{label} #{payout.get('order_id')} — {payout.get('payee_name') or ''}", 14, weight=ft.FontWeight.W_800, expand=True), text(money(payout.get("amount")), 14, PALETTE["brand"], weight=ft.FontWeight.W_800)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                             primary_button("تحديد كمصروف", mark, ft.Icons.CHECK, expand=True),
@@ -444,7 +445,7 @@ def admin_refunds(app) -> list[ft.Control]:
                 app.confirm("استرداد وإلغاء الطلب؟", "سيتم استرداد كامل المبلغ للعميل.", lambda: (_do_refund(app, oid)))
             controls.append(
                 card(
-                    ft.Column(
+                    col(
                         [
                             ft.Row([text(f"#{order_id} — {order.get('customer_name') or ''}", 14, weight=ft.FontWeight.W_800, expand=True), text(money(order.get("total_price")), 14, PALETTE["brand"], weight=ft.FontWeight.W_800)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                             text(f"{order.get('shop_name') or ''} • {order.get('status') or ''}", 12, PALETTE["muted"]),
@@ -463,7 +464,7 @@ def admin_refunds(app) -> list[ft.Control]:
                 app.confirm("تأكيد صرف الاسترداد؟", "بعد التحويل الفعلي للعميل.", lambda: (_do_refund_paid(app, rid)))
             controls.append(
                 card(
-                    ft.Column(
+                    col(
                         [
                             ft.Row([text(f"طلب #{item.get('order_id')} — {item.get('customer_name') or ''}", 14, weight=ft.FontWeight.W_800, expand=True), text(money(item.get("amount")), 14, PALETTE["brand"], weight=ft.FontWeight.W_800)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                             text(f"{item.get('customer_phone') or ''} • {item.get('cancel_reason') or ''}", 12, PALETTE["muted"]),
@@ -529,7 +530,7 @@ def admin_pricing(app) -> list[ft.Control]:
             message.value = str(exc)
             message.color = PALETTE["danger"]
         app.page.update()
-    controls.append(card(ft.Column([text("تسعير التوصيل والعمولات", 15, weight=ft.FontWeight.W_800), text("الزبون يدفع قيمة المنتجات + أجرة التوصيل، والعمولة تُخصم داخلياً من المتجر والسائق.", 12, PALETTE["muted"]), *fields.values(), message, primary_button("حفظ التسعير", save, ft.Icons.SAVE, expand=True)], spacing=8)))
+    controls.append(card(col([text("تسعير التوصيل والعمولات", 15, weight=ft.FontWeight.W_800), text("الزبون يدفع قيمة المنتجات + أجرة التوصيل، والعمولة تُخصم داخلياً من المتجر والسائق.", 12, PALETTE["muted"]), *fields.values(), message, primary_button("حفظ التسعير", save, ft.Icons.SAVE, expand=True)], spacing=8)))
     return controls
 
 
@@ -556,7 +557,7 @@ def admin_admins(app) -> list[ft.Control]:
             except ApiError as exc:
                 error_text.value = exc.message
                 app.page.update()
-        dialog = ft.AlertDialog(modal=True, title=title("إضافة أدمن جديد", 16), content=ft.Column([tg_input, name_input, phone_input, error_text], tight=True, spacing=8), actions=[ft.TextButton("إلغاء", on_click=close), ft.FilledButton("إضافة", bgcolor=PALETTE["brand"], color="#fff", on_click=submit)])
+        dialog = ft.AlertDialog(modal=True, title=title("إضافة أدمن جديد", 16), content=col([tg_input, name_input, phone_input, error_text], tight=True, spacing=8), actions=[ft.TextButton("إلغاء", on_click=close), ft.FilledButton("إضافة", bgcolor=PALETTE["brand"], color="#fff", on_click=submit)])
         app.show_dialog(dialog)
     controls.append(primary_button("إضافة أدمن", open_add_dialog, ft.Icons.PERSON_ADD, expand=True))
     try:
@@ -568,7 +569,7 @@ def admin_admins(app) -> list[ft.Control]:
                 app.confirm("سحب صلاحية الأدمن؟", "سيعود الحساب إلى دور زبون.", lambda: (_remove_admin(app, aid)))
             controls.append(
                 card(
-                    ft.Column(
+                    col(
                         [
                             ft.Row([text(admin.get("name") or "أدمن", 14, weight=ft.FontWeight.W_800, expand=True), status_pill("completed" if primary else "paid")], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                             text(f"Telegram: {admin.get('telegram_id')}", 12, PALETTE["muted"]),
@@ -603,7 +604,7 @@ def admin_ratings(app) -> list[ft.Control]:
             rating_id = int(rating["id"])
             def remove(e, rid=rating_id):
                 app.confirm("حذف التقييم؟", "سيتم حذف التقييم نهائياً.", lambda: (_delete_rating(app, rid)))
-            controls.append(card(ft.Column([text(f"طلب #{rating.get('order_id')} • ⭐ {rating.get('rating')}/5", 14, weight=ft.FontWeight.W_800), text(f"{rating.get('from_name')} قيّم {rating.get('to_name')}: {rating.get('comment') or ''}", 12, PALETTE["muted"]), danger_button("حذف التقييم", remove, ft.Icons.DELETE, expand=True)], spacing=6)))
+            controls.append(card(col([text(f"طلب #{rating.get('order_id')} • ⭐ {rating.get('rating')}/5", 14, weight=ft.FontWeight.W_800), text(f"{rating.get('from_name')} قيّم {rating.get('to_name')}: {rating.get('comment') or ''}", 12, PALETTE["muted"]), danger_button("حذف التقييم", remove, ft.Icons.DELETE, expand=True)], spacing=6)))
     except ApiError as exc:
         controls.append(empty_state(ft.Icons.ERROR_OUTLINE, "تعذر تحميل التقييمات", exc.message))
     return controls
@@ -626,7 +627,7 @@ def admin_reports(app) -> list[ft.Control]:
         for order in orders[:100]:
             controls.append(
                 card(
-                    ft.Column(
+                    col(
                         [
                             ft.Row([text(f"#{order.get('id')} — {order.get('customer_name') or ''}", 14, weight=ft.FontWeight.W_800, expand=True), text(money(order.get("total_price")), 14, PALETTE["brand"], weight=ft.FontWeight.W_800)], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                             text(f"🏪 {order.get('shop_name') or ''} • 🛵 {order.get('rider_name') or '-'}", 12, PALETTE["muted"]),
@@ -662,7 +663,7 @@ def admin_cities(app) -> list[ft.Control]:
             except ApiError as exc:
                 error_text.value = exc.message
                 app.page.update()
-        dialog = ft.AlertDialog(modal=True, title=title("إضافة مدينة", 16), content=ft.Column([name_input, error_text], tight=True, spacing=8), actions=[ft.TextButton("إلغاء", on_click=close), ft.FilledButton("حفظ", bgcolor=PALETTE["brand"], color="#fff", on_click=submit)])
+        dialog = ft.AlertDialog(modal=True, title=title("إضافة مدينة", 16), content=col([name_input, error_text], tight=True, spacing=8), actions=[ft.TextButton("إلغاء", on_click=close), ft.FilledButton("حفظ", bgcolor=PALETTE["brand"], color="#fff", on_click=submit)])
         app.show_dialog(dialog)
     controls.append(primary_button("إضافة مدينة", open_add_dialog, ft.Icons.ADD, expand=True))
     try:
@@ -699,7 +700,7 @@ def admin_support_users(app) -> list[ft.Control]:
                 card(
                     ft.Row(
                         [
-                            ft.Column([text(f"{user.get('name') or 'مستخدم'} ({role_label})", 14, weight=ft.FontWeight.W_800), text(user.get("phone") or "", 12, PALETTE["muted"])], spacing=2, expand=True),
+                            col([text(f"{user.get('name') or 'مستخدم'} ({role_label})", 14, weight=ft.FontWeight.W_800), text(user.get("phone") or "", 12, PALETTE["muted"])], spacing=2, expand=True),
                             text(f"{unread} جديد", 11, PALETTE["danger"], weight=ft.FontWeight.W_700) if unread else ft.Container(),
                             ft.Icon(ft.Icons.CHEVRON_LEFT if hasattr(ft.Icons, "CHEVRON_LEFT") else ft.Icons.ARROW_BACK, color=PALETTE["muted"]),
                         ],
@@ -731,7 +732,7 @@ def admin_support_chat(app, user_id: int) -> ft.Control:
             for item in messages:
                 is_admin = bool(item.get("is_from_admin"))
                 body = ft.Container(
-                    content=ft.Column([text("أنت" if is_admin else (item.get("user_name") or "المستخدم"), 10, "#fff" if is_admin else PALETTE["muted"]), text(item.get("message", ""), 13, "#fff" if is_admin else PALETTE["ink"])], spacing=2),
+                    content=col([text("أنت" if is_admin else (item.get("user_name") or "المستخدم"), 10, "#fff" if is_admin else PALETTE["muted"]), text(item.get("message", ""), 13, "#fff" if is_admin else PALETTE["ink"])], spacing=2),
                     bgcolor=PALETTE["brand"] if is_admin else PALETTE["surface"],
                     border=ft.border.all(1, PALETTE["brand"] if is_admin else PALETTE["line"]),
                     border_radius=16,
@@ -756,4 +757,4 @@ def admin_support_chat(app, user_id: int) -> ft.Control:
     input_row = ft.Container(content=ft.Row([ft.Container(content=message_input, expand=True), primary_button("إرسال", send, ft.Icons.SEND)], spacing=8), bgcolor=PALETTE["surface"], border=ft.border.only(top=ft.BorderSide(1, PALETTE["line"])), padding=ft.padding.symmetric(horizontal=12, vertical=8))
     load()
     header = top_bar(app, "محادثة الدعم", "الرد على المستخدم", actions=[ft.IconButton(icon=ft.Icons.REFRESH, icon_color=PALETTE["brand"], on_click=load)])
-    return ft.Column([header, ft.Container(content=messages_list, expand=True, bgcolor="#f7f9fb"), input_row], expand=True, spacing=0)
+    return col([header, ft.Container(content=messages_list, expand=True, bgcolor="#f7f9fb"), input_row], expand=True, spacing=0)
