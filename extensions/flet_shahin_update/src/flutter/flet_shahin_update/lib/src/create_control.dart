@@ -12,3 +12,10 @@ CreateControlFactory createControl = (CreateControlArgs args) {
   }
   return null;
 };
+
+
+bool _initialized = false;
+
+void ensureInitialized() {
+  _initialized = true;
+}

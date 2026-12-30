@@ -31,6 +31,9 @@ class _ShahinUpdateControlState extends State<ShahinUpdateControl> {
     widget.backend.subscribeMethods(widget.control.id, handleMethod);
   }
 
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+
   Future<String?> handleMethod(String method, Map<String, String> args) async {
     if (method == 'install_apk') {
       if (!Platform.isAndroid) return 'error:تثبيت APK متاح على أندرويد فقط';
