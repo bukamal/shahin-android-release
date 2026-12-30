@@ -1,12 +1,9 @@
 import 'package:firebase_core/firebase_core.dart';
 
-// Fill these values from your own Firebase Android app (google-services.json)
-// before building to activate background FCM push. Leaving them empty keeps
-// the app working normally with in-app and Telegram notifications only.
 const FirebaseOptions firebaseOptions = FirebaseOptions(
-  apiKey: String.fromEnvironment('SHAHIN_FIREBASE_API_KEY'),
-  appId: String.fromEnvironment('SHAHIN_FIREBASE_APP_ID'),
-  messagingSenderId: String.fromEnvironment('SHAHIN_FIREBASE_SENDER_ID'),
-  projectId: String.fromEnvironment('SHAHIN_FIREBASE_PROJECT_ID'),
-  storageBucket: String.fromEnvironment('SHAHIN_FIREBASE_STORAGE_BUCKET'),
+  apiKey: 'AIzaSyC029wDxaCHekSkMNN_dVTT4SmYqiQ2otA',
+  appId: '1:170151889793:android:e9478e78dc9d6c4302f680',
+  messagingSenderId: '170151889793',
+  projectId: 'bukamal-45869',
+  storageBucket: 'bukamal-45869.appspot.com',
 );
