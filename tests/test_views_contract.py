@@ -210,6 +210,17 @@ def test_update_view_and_entry_build():
     assert update_view(app) is not None
 
 
+def test_update_entry_click_opens_update_view():
+    app = make_app("customer")
+    app.show(lambda: login_view(app))
+    entry = update_entry(app)
+    assert callable(app.push)
+    entry.on_click(None)
+    assert app.root_builder is not None
+    assert len(app.history) == 1
+    assert len(app.page.controls) == 1
+
+
 def test_notifications_view_and_bell_build():
     app = make_app("customer")
     app.api.token = "session"

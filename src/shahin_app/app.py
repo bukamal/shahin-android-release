@@ -54,15 +54,15 @@ class ShahinApp:
         self.push_token: str | None = None
         self.geolocator = FletGeolocator() if FletGeolocator is not None else None
         self.android_update = AndroidUpdate() if AndroidUpdate is not None else None
-        self.push = ShahinPush(on_token=self._on_push_token, on_opened=self._on_push_opened, on_message=self._on_push_message) if ShahinPush is not None else None
+        self.push_client = ShahinPush(on_token=self._on_push_token, on_opened=self._on_push_opened, on_message=self._on_push_message) if ShahinPush is not None else None
         self.file_picker = ft.FilePicker(on_result=self._on_file_result)
         try:
             if self.geolocator is not None:
                 page.overlay.append(self.geolocator)
             if self.android_update is not None:
                 page.overlay.append(self.android_update)
-            if self.push is not None:
-                page.overlay.append(self.push)
+            if self.push_client is not None:
+                page.overlay.append(self.push_client)
             page.overlay.append(self.file_picker)
         except Exception:
             pass
