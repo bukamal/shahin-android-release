@@ -15,43 +15,76 @@ def login_view(app) -> ft.Control:
     status = text("سجّل الدخول بحسابك في Telegram للوصول إلى شاهين.", 13, PALETTE["muted"], text_align=ft.TextAlign.CENTER)
     progress = ft.ProgressRing(width=26, height=26, color=PALETTE["brand"], stroke_width=3, visible=False)
     open_button = primary_button("فتح Telegram لتأكيد الدخول", lambda e: None, ft.Icons.LOGIN, expand=True, disabled=True)
+    check_button = outline_button("تحقق من حالة الدخول", lambda e: None, ft.Icons.REFRESH, expand=True, disabled=True)
     start_button = primary_button("تسجيل الدخول عبر Telegram", lambda e: None, ft.Icons.LOGIN, expand=True)
-    state = {"deep_link": None, "token": None}
+    state = {"deep_link": None, "token": None, "checking": False, "done": False}
 
-    async def poll_login(token: str):
-        for _ in range(LOGIN_POLL_ATTEMPTS):
-            await asyncio.sleep(LOGIN_POLL_INTERVAL)
+    async def check_status(e=None):
+        token = state.get("token")
+        if not token or state.get("checking") or state.get("done"):
+            return False
+        state["checking"] = True
+        try:
             try:
                 result = await asyncio.to_thread(app.api.auth_poll, token)
             except ApiError as exc:
                 if exc.status == 404:
                     status.value = "انتهت صلاحية طلب الدخول. اطلب رمزاً جديداً."
-                    break
+                    state["done"] = True
+                    progress.visible = False
+                    start_button.disabled = False
+                    check_button.disabled = True
+                    app.page.update()
+                    return False
                 status.value = exc.message
                 app.page.update()
-                continue
+                return False
             current = result.get("status")
             if current == "pending":
                 status.value = "بانتظار تأكيدك في Telegram... اضغط Start في المحادثة ثم عد إلى التطبيق."
                 app.page.update()
-                continue
+                return False
             if current == "confirmed":
+                state["done"] = True
+                progress.visible = False
                 app.save_session(result["token"])
                 app.user = result.get("user") or app.api.me()
                 app.history.clear()
                 app.route_user()
-                return
+                return True
             if current == "expired":
                 status.value = "انتهت صلاحية رمز الدخول. اطلب رمزاً جديداً."
-                break
+                state["done"] = True
+                progress.visible = False
+                start_button.disabled = False
+                check_button.disabled = True
+                app.page.update()
+                return False
             status.value = "تعذر إكمال تسجيل الدخول، حاول مجدداً."
-            break
-        progress.visible = False
-        start_button.disabled = False
-        app.page.update()
+            app.page.update()
+            return False
+        finally:
+            state["checking"] = False
+
+    async def poll_login(token: str):
+        for _ in range(LOGIN_POLL_ATTEMPTS):
+            if state.get("done") or state.get("token") != token:
+                return
+            if await check_status():
+                return
+            await asyncio.sleep(LOGIN_POLL_INTERVAL)
+        if not state.get("done"):
+            progress.visible = False
+            start_button.disabled = False
+            status.value = "لم يصل تأكيد الدخول. اضغط «تحقق من حالة الدخول» أو أعد المحاولة."
+            app.page.update()
 
     def start_login(e):
+        state["done"] = False
+        state["token"] = None
         start_button.disabled = True
+        check_button.disabled = True
+        open_button.disabled = True
         progress.visible = True
         status.value = "جاري إنشاء طلب دخول آمن..."
         app.page.update()
@@ -66,6 +99,7 @@ def login_view(app) -> ft.Control:
         state["token"] = data["token"]
         state["deep_link"] = data["deep_link"]
         open_button.disabled = False
+        check_button.disabled = False
         status.value = "اضغط «فتح Telegram» ثم Start داخل المحادثة، وسيتم الدخول تلقائياً."
         try:
             app.page.launch_url(data["deep_link"])
@@ -80,9 +114,25 @@ def login_view(app) -> ft.Control:
                 app.page.launch_url(state["deep_link"])
             except Exception as exc:
                 app.toast(f"تعذر فتح Telegram: {exc}", error=True)
+        if state.get("token"):
+            app.page.run_task(check_status)
+
+    def manual_check(e):
+        status.value = "جاري التحقق من حالة الدخول..."
+        app.page.update()
+        app.page.run_task(check_status)
+
+    def on_lifecycle(e):
+        try:
+            if getattr(e, "state", None) in (ft.AppLifecycleState.RESUME, ft.AppLifecycleState.SHOW) and state.get("token") and not state.get("done"):
+                app.page.run_task(check_status)
+        except Exception:
+            pass
 
     start_button.on_click = start_login
     open_button.on_click = reopen
+    check_button.on_click = manual_check
+    app.page.on_app_lifecycle_state_change = on_lifecycle
 
     return ft.Column(
         [
@@ -114,6 +164,7 @@ def login_view(app) -> ft.Control:
                                     status,
                                     start_button,
                                     open_button,
+                                    check_button,
                                 ],
                                 spacing=10,
                                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,

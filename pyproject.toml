@@ -41,7 +41,7 @@ org = "com.shahin"
 product = "Shahin"
 company = "Shahin Delivery"
 copyright = "Copyright © 2026 Shahin Delivery"
-build_number = 2
+build_number = 3
 android_permissions = [
   "android.permission.INTERNET",
   "android.permission.ACCESS_FINE_LOCATION",
