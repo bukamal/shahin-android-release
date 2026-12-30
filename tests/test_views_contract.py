@@ -5,6 +5,7 @@ from shahin_app.app import ShahinApp
 from shahin_app.views import admin, customer, rider, shop
 from shahin_app.views.auth import login_view, pending_view
 from shahin_app.views.common import support_view, tracking_view
+from shahin_app.views.update_view import update_entry, update_view
 
 
 class FakeStorage:
@@ -194,3 +195,9 @@ def test_support_view_builds():
 def test_tracking_view_builds():
     app = make_app("customer")
     assert tracking_view(app, 5) is not None
+
+
+def test_update_view_and_entry_build():
+    app = make_app("customer")
+    assert update_entry(app) is not None
+    assert update_view(app) is not None
