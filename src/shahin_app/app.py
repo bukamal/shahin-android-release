@@ -15,6 +15,11 @@ try:
 except Exception:
     AndroidUpdate = None
 
+try:
+    from flet_shahin_push import ShahinPush
+except Exception:
+    ShahinPush = None
+
 from .api import ApiError, ShahinAPI
 from .config import CART_KEY, SESSION_TOKEN_KEY
 from .theme import PALETTE, empty_state, loading_view, primary_button, text, title
@@ -37,14 +42,22 @@ class ShahinApp:
         self.support_mode = "user"
         self.support_user_id: int | None = None
         self.file_callback: Callable | None = None
+        self.notifications: list[dict] = []
+        self.unread_count = 0
+        self._notification_poller_started = False
+        self._notifications_primed = False
+        self.push_token: str | None = None
         self.geolocator = FletGeolocator() if FletGeolocator is not None else None
         self.android_update = AndroidUpdate() if AndroidUpdate is not None else None
+        self.push = ShahinPush(on_token=self._on_push_token, on_opened=self._on_push_opened, on_message=self._on_push_message) if ShahinPush is not None else None
         self.file_picker = ft.FilePicker(on_result=self._on_file_result)
         try:
             if self.geolocator is not None:
                 page.overlay.append(self.geolocator)
             if self.android_update is not None:
                 page.overlay.append(self.android_update)
+            if self.push is not None:
+                page.overlay.append(self.push)
             page.overlay.append(self.file_picker)
         except Exception:
             pass
@@ -112,6 +125,13 @@ class ShahinApp:
         if not self.user:
             self.show_login()
             return
+        self.refresh_notifications(silent=True)
+        self.start_notification_poller()
+        if self.push_token:
+            try:
+                self.page.run_task(self._register_push_token, self.push_token)
+            except Exception:
+                pass
         role = self.user.get("role") or "customer"
         approved = self.user.get("is_approved")
         if role == "admin":
@@ -173,6 +193,11 @@ class ShahinApp:
         self.render()
 
     def logout(self):
+        try:
+            if self.push_token and self.api.token:
+                self.api.unregister_device_token(self.push_token)
+        except Exception:
+            pass
         try:
             self.api.logout()
         except Exception:
@@ -255,6 +280,74 @@ class ShahinApp:
         ext = (getattr(file_obj, "name", "") or "").lower()
         mime = "image/png" if ext.endswith(".png") else "image/webp" if ext.endswith(".webp") else "image/jpeg"
         return f"data:{mime};base64,{base64.b64encode(raw).decode('ascii')}"
+
+    def _on_push_token(self, token: str):
+        self.push_token = token
+        if self.user and self.api.token:
+            try:
+                self.page.run_task(self._register_push_token, token)
+            except Exception:
+                pass
+
+    async def _register_push_token(self, token: str):
+        import asyncio
+        try:
+            await asyncio.to_thread(self.api.register_device_token, token, "android")
+        except Exception:
+            pass
+
+    def _on_push_opened(self, payload: dict):
+        self.refresh_notifications(silent=True)
+        try:
+            from .views.notifications_view import notification_center
+            self.push(lambda: notification_center(self))
+        except Exception:
+            pass
+
+    def _on_push_message(self, payload: dict):
+        self.refresh_notifications(silent=False)
+        self.toast("لديك إشعار جديد", success=True)
+
+    def refresh_notifications(self, silent: bool = True):
+        if not self.user or not self.api.token:
+            return
+        try:
+            data = self.api.notifications(50) or {}
+            items = data.get("items") or []
+            unread = int(data.get("unread") or 0)
+            if not silent and self._notifications_primed and unread > self.unread_count:
+                self.toast("لديك إشعار جديد", success=True)
+            self.notifications = items
+            self.unread_count = unread
+            self._notifications_primed = True
+        except ApiError:
+            pass
+
+    def start_notification_poller(self):
+        if self._notification_poller_started:
+            return
+        self._notification_poller_started = True
+        try:
+            self.page.run_task(self._notification_loop)
+        except Exception:
+            pass
+
+    async def _notification_loop(self):
+        import asyncio
+        await asyncio.sleep(4)
+        while self.user and self.api.token:
+            try:
+                data = await asyncio.to_thread(self.api.notifications, 50)
+                items = data.get("items") or []
+                unread = int(data.get("unread") or 0)
+                if self._notifications_primed and unread > self.unread_count:
+                    self.toast("لديك إشعار جديد", success=True)
+                self.notifications = items
+                self.unread_count = unread
+                self._notifications_primed = True
+            except Exception:
+                pass
+            await asyncio.sleep(20)
 
     def require_user_refresh(self):
         try:

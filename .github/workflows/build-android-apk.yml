@@ -46,6 +46,7 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel
           pip install "flet==0.28.3" "flet-cli==0.28.3" "flet-geolocator==0.1.0" ruff pytest httpx
           pip install -e extensions/flet_shahin_update
+          pip install -e extensions/flet_shahin_push
           pip install -e .
 
       - name: Quality gate

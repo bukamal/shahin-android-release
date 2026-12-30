@@ -1,0 +1,17 @@
+[project]
+name = "flet-shahin-push"
+version = "0.1.0"
+description = "Flet FCM notification extension for Shahin Android"
+requires-python = ">=3.10"
+dependencies = ["flet==0.28.3"]
+
+[build-system]
+requires = ["setuptools>=65", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["flet_shahin_push*", "flutter*"]
+
+[tool.setuptools.package-data]
+"flutter.flet_shahin_push" = ["**/*"]

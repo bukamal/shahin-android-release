@@ -7,6 +7,7 @@ dependencies = [
   "flet==0.28.3",
   "flet-geolocator==0.1.0",
   "flet-shahin-update==0.1.0",
+  "flet-shahin-push==0.1.0",
   "httpx>=0.27,<1",
 ]
 
@@ -35,13 +36,14 @@ pythonpath = ["src"]
 
 [tool.uv.sources]
 flet-shahin-update = { path = "extensions/flet_shahin_update" }
+flet-shahin-push = { path = "extensions/flet_shahin_push" }
 
 [tool.flet]
 org = "com.shahin"
 product = "Shahin"
 company = "Shahin Delivery"
 copyright = "Copyright © 2026 Shahin Delivery"
-build_number = 6
+build_number = 7
 android_permissions = [
   "android.permission.INTERNET",
   "android.permission.ACCESS_FINE_LOCATION",
@@ -55,6 +57,7 @@ module = "main"
 
 [tool.flet.dev_packages]
 "flet-shahin-update" = "extensions/flet_shahin_update"
+"flet-shahin-push" = "extensions/flet_shahin_push"
 
 [tool.flet.splash]
 color = "#142833"

@@ -157,6 +157,29 @@ class ShahinAPI:
     def rate_order(self, order_id: int, rating: int, target: str, comment: str = "") -> dict[str, Any]:
         return self.post(f"/api/orders/{order_id}/rate", json={"rating": rating, "target": target, "comment": comment})
 
+    # Notifications
+    def notifications(self, limit: int = 50) -> dict[str, Any]:
+        return self.get("/api/notifications", params={"limit": limit})
+
+    def mark_notifications_read(self, notification_id: int | None = None) -> dict[str, Any]:
+        payload = {"id": notification_id} if notification_id else {}
+        return self.post("/api/notifications/mark-read", json=payload)
+
+    def clear_read_notifications(self) -> dict[str, Any]:
+        return self.post("/api/notifications/clear", json={})
+
+    def notification_preferences(self) -> dict[str, Any]:
+        return self.get("/api/notifications/preferences")
+
+    def update_notification_preferences(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return self.put("/api/notifications/preferences", json=payload)
+
+    def register_device_token(self, token: str, platform: str = "android") -> dict[str, Any]:
+        return self.post("/api/notifications/device-token", json={"token": token, "platform": platform})
+
+    def unregister_device_token(self, token: str) -> dict[str, Any]:
+        return self.request("DELETE", "/api/notifications/device-token", json={"token": token})
+
     # Support
     def support_messages(self) -> list[dict[str, Any]]:
         return self.get("/api/support/messages")

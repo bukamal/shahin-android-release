@@ -180,7 +180,7 @@ def text_field(label: str, value: str = "", hint: str | None = None, password: b
     )
 
 
-def top_bar(app, page_title: str, subtitle: str | None = None, show_back: bool = True, actions: list[ft.Control] | None = None) -> ft.Container:
+def top_bar(app, page_title: str, subtitle: str | None = None, show_back: bool = True, actions: list[ft.Control] | None = None, show_bell: bool = True) -> ft.Container:
     children: list[ft.Control] = []
     if show_back:
         children.append(
@@ -209,8 +209,15 @@ def top_bar(app, page_title: str, subtitle: str | None = None, show_back: bool =
             expand=True,
         )
     )
-    if actions:
-        children.extend(actions)
+    action_controls = list(actions or [])
+    if show_bell and getattr(app, "user", None) and getattr(getattr(app, "api", None), "token", None):
+        try:
+            from .views.notifications_view import notification_bell
+            action_controls.append(notification_bell(app))
+        except Exception:
+            pass
+    if action_controls:
+        children.extend(action_controls)
     return ft.Container(
         content=ft.Row(children, vertical_alignment=ft.CrossAxisAlignment.CENTER, spacing=8),
         bgcolor=PALETTE["surface"],

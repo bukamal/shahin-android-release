@@ -6,6 +6,7 @@ from shahin_app.views import admin, customer, rider, shop
 from shahin_app.views.auth import login_view, pending_view
 from shahin_app.views.common import support_view, tracking_view
 from shahin_app.views.update_view import update_entry, update_view
+from shahin_app.views.notifications_view import notification_bell, notification_center
 
 
 class FakeStorage:
@@ -80,6 +81,12 @@ class FakeAPI:
 
     def my_orders(self):
         return [{"id": 5, "status": "delivering", "shop_name": "متجر", "items": [{"name": "شاورما", "quantity": 1}], "subtotal": 10000, "delivery_fee": 3000, "total_price": 13000, "shop_id": 1}]
+
+    def notifications(self, limit=50):
+        return {"items": [{"id": 1, "kind": "order", "title": "تحديث الطلب #5", "body": "قيد التوصيل", "created_at": "2026-12-30T10:00:00Z", "read_at": None}], "unread": 1}
+
+    def notification_preferences(self):
+        return {"enabled": True, "order_updates": True, "payment_updates": True, "support_updates": True, "quiet_hours_enabled": False, "quiet_start": 22, "quiet_end": 8, "timezone_offset_minutes": 180}
 
     def order_status(self, order_id):
         return {"status": "delivering", "code_verified": False, "rider_name": "سائق", "rider_phone": "0999000000"}
@@ -201,3 +208,11 @@ def test_update_view_and_entry_build():
     app = make_app("customer")
     assert update_entry(app) is not None
     assert update_view(app) is not None
+
+
+def test_notifications_view_and_bell_build():
+    app = make_app("customer")
+    app.api.token = "session"
+    app.unread_count = 1
+    assert notification_bell(app) is not None
+    assert notification_center(app) is not None
